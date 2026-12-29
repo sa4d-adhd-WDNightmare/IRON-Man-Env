@@ -44,7 +44,7 @@ public sealed class CommandMatcher : ICommandMatcher
         var candidates = BuildCandidates(settings);
         Candidate? best = null;
         var bestScore = -1;
-        var bestTarget = (CommandTargetKind, string?)null;
+        (CommandTargetKind, string?)? bestTarget = null;
         var ambiguous = false;
 
         foreach (var candidate in candidates)
@@ -53,7 +53,7 @@ public sealed class CommandMatcher : ICommandMatcher
             int score;
             if (heard == candidate.Normalized)
                 score = 100_000 + candidate.Normalized.Length;
-            else if (($"{heard} ").Contains($"{candidate.Normalized} ", StringComparison.Ordinal))
+            else if (($" {heard} ").Contains($" {candidate.Normalized} ", StringComparison.Ordinal))
                 score = 10_000 + candidate.Normalized.Length;
             else
                 continue;
@@ -79,8 +79,9 @@ public sealed class CommandMatcher : ICommandMatcher
     public TriggerMatch? MatchClapCount(int count, AppSettings settings)
     {
         if (count <= 0) return null;
-        var env = settings.Environments.FirstOrDefault(e => e.ClapCount == count);
-        if (env is null) return null;
+        var matches = settings.Environments.Where(e => e is not null && e.ClapCount == count).Take(2).ToList();
+        if (matches.Count != 1) return null;
+        var env = matches[0];
         return new TriggerMatch(TriggerKind.Claps, CommandTargetKind.Environment, env.Id, env.Name, $"{count} claps", ClapCount: count);
     }
 
@@ -96,4 +97,3 @@ public sealed class CommandMatcher : ICommandMatcher
         return result;
     }
 }
-

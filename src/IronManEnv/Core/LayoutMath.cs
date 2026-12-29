@@ -18,9 +18,12 @@ public static class LayoutMath
         if (display.Width <= 0 || display.Height <= 0) return new WindowPlacement { DisplayId = display.Id, State = state };
         var x = Math.Clamp((rect.X - display.X) / (double)display.Width, 0, 1);
         var y = Math.Clamp((rect.Y - display.Y) / (double)display.Height, 0, 1);
-        var w = Math.Clamp(rect.Width / (double)display.Width, 0.02, 1 - x);
-        var h = Math.Clamp(rect.Height / (double)display.Height, 0.02, 1 - y);
+        var w = Math.Clamp(rect.Width / (double)display.Width, 0.02, 1);
+        var h = Math.Clamp(rect.Height / (double)display.Height, 0.02, 1);
+        // Clamp the origin after the size is known so X + Width and Y + Height
+        // always stay inside the display, even for zero/negative/oversized rects.
+        x = Math.Clamp(x, 0, 1 - w);
+        y = Math.Clamp(y, 0, 1 - h);
         return new WindowPlacement { DisplayId = display.Id, X = x, Y = y, Width = w, Height = h, State = state };
     }
 }
-

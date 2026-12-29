@@ -66,6 +66,9 @@ public sealed class EnvironmentProfile
     public MissingDisplayBehavior MissingDisplayBehavior { get; set; } = MissingDisplayBehavior.CancelIfMissing;
     public List<EnvironmentAction> Actions { get; set; } = new();
     public string Notes { get; set; } = "";
+
+    public EnvironmentProfile DeepClone() =>
+        JsonSerializer.Deserialize<EnvironmentProfile>(JsonSerializer.Serialize(this, JsonDefaults.Options), JsonDefaults.Options)!;
 }
 
 public enum MissingDisplayBehavior
@@ -186,11 +189,13 @@ public enum ListenerState
 public sealed record TriggerStateChangedEventArgs(ListenerState State, string Message);
 public sealed record TriggerDetectedEventArgs(TriggerMatch Match);
 public sealed record AppNotificationEventArgs(string Message, bool IsError = false);
-public sealed record SaveSettingsResult(bool Success, string Message, IReadOnlyList<string> Errors);
+public sealed record SaveSettingsResult(bool Success, string Message, IReadOnlyList<string> Errors)
+{
+    public IReadOnlyList<string> ErrorList => Errors ?? Array.Empty<string>();
+}
 public sealed record WorkspaceRunResult(bool Success, string Summary, IReadOnlyList<string>? Errors = null)
 {
     public IReadOnlyList<string> ErrorList => Errors ?? Array.Empty<string>();
     public static WorkspaceRunResult Ok(string summary) => new(true, summary);
     public static WorkspaceRunResult Fail(string summary, params string[] errors) => new(false, summary, errors);
 }
-

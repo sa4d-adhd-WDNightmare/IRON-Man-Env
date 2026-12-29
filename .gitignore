@@ -4,7 +4,8 @@ obj/
 *.user
 *.suo
 artifacts/
+dist/
 TestResults/
 .tools/
 *.log
-
+*.zip
