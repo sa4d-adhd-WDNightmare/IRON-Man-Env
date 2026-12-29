@@ -7,13 +7,80 @@ Version **0.1.0** — first working MVP, built to be developed further with you.
 
 > The app ships **empty**: there is no preset "Bug Bounty" environment, phrase, clap count, or layout. The screenshots below use a temporary demo configuration that exists only for UI testing.
 
-## Quick start (portable build)
+## Set up and start — step by step
 
-Run the self-contained build; no installer or .NET installation is needed:
+### Option A — use the ready portable build (recommended)
+
+No installer, no .NET installation, no Python, no database, and no internet connection are needed.
+
+**1. Extract the ZIP completely.**
+
+Extract `IRON-Man-Env-0.1.0-win-x64.zip` (or use the already-extracted `dist\IRON-Man-Env-win-x64\` folder). Keep the folder contents together, especially `IRON-Man-Env.exe`, its DLL/runtime files, and `models\ggml-base.bin`. Do not run the executable from inside the ZIP preview.
+
+**2. Allow microphone access in Windows.**
+
+Open **Windows Settings → Privacy & security → Microphone**, enable microphone access, and enable **Let desktop apps access your microphone**. The app opens the default input device only after you press its shortcut or **Listen Now**.
+
+**3. Start the application.**
+
+Double-click:
 
 ```
-dist\IRON-Man-Env-win-x64\IRON-Man-Env.exe
+IRON-Man-Env.exe
 ```
+
+The first window opens on the **Settings** tab and a tray icon appears in the notification area. Nothing is listening yet. The header should show **Speech model: ready** and the number of detected displays (four on this machine).
+
+- If Windows SmartScreen appears because the ZIP came from the internet, choose **Run anyway** only if you trust where you got this build.
+- If a startup notice says the shortcut is already used by another program, choose another combination on the Settings page and click **Save**.
+- Closing the window with **X** hides it in the tray; it does not exit. Reopen it from the tray icon. To stop it completely, right-click the tray icon and choose **Exit**.
+
+**4. Create your first environment.**
+
+1. Open **Environments → Add**.
+2. Give it a name, type your voice phrases (one per line), tick **Enable clap trigger** and choose a count if you want claps, then choose the missing-display behavior.
+3. Open the **Actions** sub-tab inside that environment and choose **Add**. Pick an action kind (for example **Application**), browse to the program path, set arguments if needed, and choose **LaunchNew** or **ReuseExisting** for an application. Tick **Include in layout** if you want to position its window.
+4. Open the **Layout** sub-tab, select the environment and window, choose its display, then drag/resize the blue rectangle or edit **X %, Y %, Width %, Height %** and **Window state**.
+5. Click **Save**. You can return later and edit the name, phrases, clap count, actions, or layout at any time.
+
+**5. Test it.**
+
+Right-click the tray icon and choose **Listen Now** (or press `Ctrl + Alt + Space` while the app is running). The header changes to **Listening**. Say one of your configured phrases, or make no speech and clap your configured number of times. The target environment/quick target starts and the app returns to **Idle — mic off**.
+
+If the app does not hear the speech clearly, check the language option, the speech end-silence value, and the microphone level. If claps are missed or false-triggered, adjust **Clap sensitivity**, clap delay, and minimum gap in **Settings**.
+
+**6. Know where your setup is stored.**
+
+- Your environments and settings: `%LOCALAPPDATA%\IRON-Man-Env\settings.json` (created when you first click **Save**).
+- Local model bundled with the portable build: `<extracted folder>\models\ggml-base.bin`.
+- If you want a separate settings profile, set the environment variable `IRON_MAN_ENV_DATA_DIR` before starting the app.
+- To reset the app, exit from the tray, then move or delete `%LOCALAPPDATA%\IRON-Man-Env\settings.json`. The portable folder itself can be moved anywhere; keep its files together. Uninstalling is simply exiting the app and deleting the extracted folder (plus the data folder if you want to remove your saved settings).
+
+### Option B — set up and start from source (for development)
+
+For running the source code instead of the ready build:
+
+1. Install **.NET 8 SDK (x64)** from <https://dotnet.microsoft.com/download/dotnet/8.0>. Only the portable build skips this requirement.
+2. Open PowerShell in the project root (`IRON-Man-Env`, the folder containing `IRON-Man-Env.sln`).
+3. Check the SDK, restore, then run the app:
+
+```powershell
+dotnet --version
+dotnet restore IRON-Man-Env.sln
+dotnet run --project src\IronManEnv\IronManEnv.csproj -c Release
+```
+
+The first source run does not include the bundled model automatically. Open **Settings**, press **Download / prepare local model**, and wait for the 148 MB multilingual model to download once to `%LOCALAPPDATA%\IRON-Man-Env\models\ggml-base.bin`. This is the only operation in the app that uses the network. After that, stop and start the app with the same `dotnet run` command whenever you want.
+
+In **this prepared workspace**, the SDK lives inside the workspace rather than on the system `PATH`. The helper script below sets the needed paths and starts the source build for you (run from the project root with Windows PowerShell):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-from-source.ps1
+```
+
+The helper uses `..\.tools\dotnet\dotnet.exe` when present, or a system-installed `dotnet` otherwise. When it uses the workspace-local SDK, it keeps the source-run settings under `.tools\source-run-data` so the prepared workspace stays self-contained.
+
+### Using it day to day
 
 The package includes the .NET 8 runtime and the local multilingual **Whisper base** speech model, so voice recognition works offline immediately. On first launch the app is idle in the tray and opens on the **Settings** page. Nothing is listening to the microphone.
 
@@ -26,12 +93,28 @@ The package includes the .NET 8 runtime and the local multilingual **Whisper bas
 
 ### بدء سريع بالعربية
 
-- شغّل الملف `dist\IRON-Man-Env-win-x64\IRON-Man-Env.exe`. لا يحتاج تثبيتًا ولا اتصالًا بالإنترنت؛ نموذج التعرف على الكلام مضمّن ويعمل محليًا.
-- التطبيق يبدأ فارغًا تمامًا: لا توجد بيئة “Bug Bounty” ولا Layout جاهز. أنت تضيف البيئات وتختار أسماءها وعباراتها الصوتية وعدد التصفيقات المرتبط بها.
-- اضغط `Ctrl + Alt + Space` (أو «Listen Now» من أيقونة النظام) لفتح الميكروفون لجلسة واحدة قصيرة. قل العبارة التي ربطتها بالبيئة، أو صفّق العدد المرتبط بها. للإلغاء اضغط الاختصار مرة أخرى.
-- الميكروفون مغلق دائمًا أثناء الخمول، ولا تُحفظ أي تسجيلات صوتية. بعد انتهاء الجملة يُغلق الميكروفون قبل تحويل الكلام إلى نص محليًا.
-- أضف بيئتك من تبويب **Environments**، وأضف الإجراءات من **Actions**، ثم اسحب النوافذ وغيّر أحجامها من **Layout**. اضغط **Save** لتطبيق التغييرات.
-- الإعدادات تُحفظ في `%LOCALAPPDATA%\IRON-Man-Env\settings.json`، ويمكنك أيضًا تحديد مجلد بيانات مختلف عبر متغير البيئة `IRON_MAN_ENV_DATA_DIR`.
+1. **فُكّ ضغط الحزمة كاملة** في مجلد عادي، مع إبقاء كل الملفات معًا، وخصوصًا `IRON-Man-Env.exe` ومجلد `models` ومجلد `runtimes`. لا تحتاج تثبيتًا ولا اتصالًا بالإنترنت؛ النموذج الصوتي مضمّن.
+2. **اسمح للميكروفون:** من إعدادات Windows اختر «الخصوصية والأمان ← الميكروفون»، وفعّل الوصول إلى الميكروفون واسمح لتطبيقات سطح المكتب باستخدامه.
+3. **شغّل التطبيق** بالنقر المزدوج على `IRON-Man-Env.exe`. تظهر النافذة أولًا على تبويب **Settings**، ويظهر رمز التطبيق بجوار الساعة. لا شيء يستمع إلى الميكروفون في هذه الحالة. يجب أن يظهر **Speech model: ready** وعدد الشاشات المكتشفة (أربع شاشات لديك).
+4. **أنشئ أول بيئة:** من **Environments** اضغط **Add**، واكتب الاسم، ثم عبارة صوتية أو أكثر (كل عبارة في سطر). فعّل **Enable clap trigger** واختر عدد التصفيقات إن أردت. احفظ أو أكمل أولًا.
+5. **أضف الإجراءات:** داخل البيئة افتح تبويب **Actions** ثم **Add**. اختر النوع (مثل **Application**)، وحدد مسار البرنامج، وأدخل الوسائط إن وجدت. اختر **LaunchNew** لفتح نسخة جديدة أو **ReuseExisting** لاستخدام نافذة مفتوحة. فعّل **Include in layout** إن أردت وضع النافذة في تصميم الشاشات.
+6. **صمّم الـ Layout:** افتح تبويب **Layout**، اختر البيئة والنافذة، ثم اسحب المستطيل لتغيير مكانه أو اسحب زاويته لتغيير حجمه، أو أدخل قيم X/Y/Width/Height بالنسبة المئوية. اختر الشاشة والحالة. اضغط **Save**.
+7. **جرّب:** من أيقونة النظام اختر **Listen Now** (أو اضغط `Ctrl + Alt + Space`). سيظهر **Listening**. قل عبارتك، أو اصمت وصفّق العدد الذي اخترته. بعد نجاح الأمر يعود التطبيق إلى **Idle — mic off**.
+8. **للإغلاق الكامل:** من أيقونة النظام اختر **Exit**. زر X في النافذة يخفيها في منطقة الإشعارات فقط.
+9. **مكان الإعدادات:** بعد أول ضغط على **Save** تُحفظ في `%LOCALAPPDATA%\IRON-Man-Env\settings.json`. الميكروفون مغلق دائمًا أثناء الخمول، ولا تُسجَّل الأصوات على القرص، وتحويل الكلام إلى نص يتم محليًا بعد إغلاق الميكروفون.
+
+للتشغيل من الكود المصدري بدلًا من النسخة الجاهزة: ثبّت **.NET 8 SDK** ثم نفّذ من مجلد المشروع:
+
+```powershell
+dotnet restore IRON-Man-Env.sln
+dotnet run --project src\IronManEnv\IronManEnv.csproj -c Release
+```
+
+وعند أول تشغيل من المصدر اضغط **Download / prepare local model** في تبويب Settings لتنزيل النموذج المحلي مرة واحدة. في مساحة العمل هذه يمكنك بدلًا من ذلك تشغيل:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-from-source.ps1
+```
 
 ## What you can customize
 
@@ -173,7 +256,7 @@ This is an MVP; expect to calibrate it with real use and improve it together.
 - **Window rectangles use Windows outer window bounds**; the visible content can be slightly smaller because of borders.
 - No auto-start-with-Windows toggle, import/export, or dark native controls yet. These are good candidates for the next iteration.
 
-## Build from source
+## Build, test, and publish from source
 
 Prerequisites: Windows 10/11 x64 and .NET 8 SDK.
 
