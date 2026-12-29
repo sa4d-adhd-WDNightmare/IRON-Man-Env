@@ -11,8 +11,12 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <Version>0.1.0</Version>
-    <Authors>IRON-Man-Env</Authors>
+    <Authors>s4ad-adhd</Authors>
     <Description>Private, shortcut-armed voice and clap workspace launcher.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Copyright>Copyright (c) 2026 s4ad-adhd</Copyright>
+    <RepositoryUrl>https://github.com/sa4d-adhd-WDNightmare/IRON-Man-Env</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/sa4d-adhd-WDNightmare/IRON-Man-Env</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1" />

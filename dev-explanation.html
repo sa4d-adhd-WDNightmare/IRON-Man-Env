@@ -176,6 +176,7 @@
 ├── CONTRIBUTING.md
 ├── dev-explanation.html                 هذا الملف
 ├── IRON-Man-Env.sln
+├── LICENSE                              ترخيص MIT
 ├── README.md
 └── SECURITY.md</code></pre>
       <div class="note"><strong>مولّد ولا يُرفع إلى Git:</strong> <code>bin/</code> و<code>obj/</code> و<code>artifacts/</code> و<code>TestResults/</code> داخل مشاريع .NET، وكذلك <code>.tools/</code> و<code>dist/</code> في جذر المشروع. لا توجد نسخة ثانية من الشيفرة أو الوثائق داخل المستودع؛ ملفات <code>dist/</code> مجرد حزم إصدار مبنية من هذا المصدر.</div>
@@ -357,18 +358,18 @@ python scripts\docs\pack_arabic_guide.py</code></pre>
     </section>
 
     <section class="card" id="release">
-      <h2><span class="n">08</span> تجهيز المشروع للنشر على GitHub</h2>
+      <h2><span class="n">08</span> المستودع على GitHub</h2>
       <div class="two">
-        <div class="mini"><h3>جاهز الآن</h3><p><code>.gitignore</code> شامل، <code>.gitattributes</code> لتوحيد نهايات الأسطر، <code>.editorconfig</code>، CI، Dependabot، قوالب Issues وPR، README، CONTRIBUTING، SECURITY، CHANGELOG، دليل مستخدم عربي، خريطة مطوّرين، واختبارات كاملة.</p></div>
-        <div class="mini"><h3>يجب أن تقرره أنت قبل النشر</h3><p><strong>الترخيص (LICENSE):</strong> لم يُضف ترخيص تلقائيًا لأنه قرار قانوني يخصّك. اختر ترخيصًا (مثل MIT إن أردت السماح الواسع) وأضف <code>LICENSE</code> قبل جعل المستودع عامًا. حدّث أيضًا بيانات المؤلف/الرابط في <code>IronManEnv.csproj</code> إن رغبت.</p></div>
+        <div class="mini"><h3>جاهز ومنشور</h3><p><code>.gitignore</code> شامل، <code>.gitattributes</code> لتوحيد نهايات الأسطر، <code>.editorconfig</code>، CI، Dependabot، قوالب Issues وPR، README، CONTRIBUTING، SECURITY، CHANGELOG، <strong>ترخيص MIT في <code>LICENSE</code></strong>، دليل مستخدم عربي، خريطة مطوّرين، واختبارات كاملة. المستودع العام: <a href="https://github.com/sa4d-adhd-WDNightmare/IRON-Man-Env">sa4d-adhd-WDNightmare/IRON-Man-Env</a>.</p></div>
+        <div class="mini"><h3>حماية الفرع الرئيسي</h3><p><code>main</code> محمي بقواعد للمساهمين: طلب سحب إلزامي، مراجعة موافِقة واحدة، فحص CI المطلوب <code>Build and test (Windows x64)</code>، رفض القوة/الحذف، وتاريخ خطي. المالك يستطيع تجاوز الحماية عند الحاجة، ويمكن إضافة متعاونين من إعدادات المستودع.</p></div>
       </div>
-      <h3>قائمة ما قبل الدفع إلى GitHub</h3>
+      <h3>حالة النشر وما يتبقى</h3>
       <ul class="checklist">
-        <li>أنشئ مستودعًا فارغًا باسم <code>IRON-Man-Env</code> على GitHub دون إضافة README أو .gitignore تلقائيًا.</li>
-        <li>تحقق من الفرع الرئيسي <code>main</code>، ثم <code>git remote add origin &lt;repo-url&gt;</code> و<code>git push -u origin main</code>.</li>
-        <li>شغّل <code>scripts\test.ps1</code> وتأكد من نجاح الاختبارات قبل الدفع.</li>
-        <li>فعّل <strong>Private vulnerability reporting</strong> من إعدادات الأمان بعد النشر، ليتوافق مع <code>SECURITY.md</code>.</li>
-        <li>أضف <code>LICENSE</code> بعد اختيارك، ثم أضف الوسم <code>v0.1.0</code> وارفع حزمة الإصدار المحمولة إلى Releases.</li>
+        <li>المستودع منشور على GitHub، والفرع <code>main</code> يتبعه محليًا <code>origin/main</code>، وأول تشغيل لـ CI نجح.</li>
+        <li>الترخيص <strong>MIT</strong> مضاف في <code>LICENSE</code> ومعتمد في README وCONTRIBUTING وسياسة الإصدارات.</li>
+        <li>حماية الفرع <code>main</code> مفعّلة: طلب سحب ومراجعة وفحص CI إلزامي للمساهمين.</li>
+        <li>إضافة المتعاونين تتم من مالك المستودع عبر <strong>Settings → Collaborators</strong> (لم يُضف أحد تلقائيًا).</li>
+        <li>خطوة تالية اختيارية: إنشاء وسم <code>v0.1.0</code> ورفع الحزمة المحمولة إلى GitHub Releases، وتفعيل <strong>Private vulnerability reporting</strong> ليتوافق مع <code>SECURITY.md</code>.</li>
         <li>لا ترفع أي شيء من <code>bin/</code> أو <code>obj/</code> أو <code>.tools/</code> أو <code>dist/</code>؛ فهي مستبعدة أصلًا لكن راجع <code>git status</code> قبل الدفع.</li>
       </ul>
       <div class="tip"><strong>GitHub Pages (اختياري):</strong> يمكنك لاحقًا نشر مجلد <code>docs/</code> أو جعل <code>docs/IRON-Man-Env-Guide.ar.html</code> صفحة رئيسية عبر GitHub Pages. الدليل مستقل ولا يحتاج خدمة خارجية. لم يُضف سير عمل Pages تلقائيًا حتى لا نفرض إعدادًا لم تختره.</div>

@@ -4,7 +4,8 @@ A private, shortcut-armed voice and clap launcher for Windows. Create your own e
 
 **Version:** 0.1.0 (first working MVP)  
 **Platform:** Windows 10/11 x64  
-**Status:** ready for hands-on testing; see [Verification and known limits](#verification-and-known-limits)
+**Status:** ready for hands-on testing; see [Verification and known limits](#verification-and-known-limits)  
+**License:** [MIT](LICENSE)
 
 > The app ships **empty**. There is no preset "Bug Bounty" environment, phrase, clap count, or layout. The screenshots use a temporary demo configuration that exists only for UI testing.
 
@@ -395,6 +396,7 @@ IRON-Man-Env/
   .gitignore                   build output, local caches and release staging
   CHANGELOG.md
   CONTRIBUTING.md
+  LICENSE
   SECURITY.md
   dev-explanation.html          developer map of this structure
   IRON-Man-Env.sln
@@ -428,6 +430,12 @@ This project was built by the lead with four project-specific subagents, all sco
 ---
 
 ## 11. Credits and next steps
+
+### License
+
+IRON-Man-Env is released under the **MIT License**. See [LICENSE](LICENSE) for the full terms.
+You may use, modify, and distribute the project, including commercially, provided the copyright
+notice and permission notice are retained.
 
 ### Third-party components
 

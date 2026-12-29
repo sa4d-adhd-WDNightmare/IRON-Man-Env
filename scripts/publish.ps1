@@ -56,7 +56,7 @@ else {
 
 # The portable guide should match the repository copy.
 Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'README.md') -Destination (Join-Path $appDir 'README.md') -Force
-foreach ($doc in @('dev-explanation.html', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md')) {
+foreach ($doc in @('dev-explanation.html', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'LICENSE')) {
     Copy-Item -LiteralPath (Join-Path $script:RepoRoot $doc) -Destination (Join-Path $appDir $doc) -Force
 }
 $appDocs = Join-Path $appDir 'docs'

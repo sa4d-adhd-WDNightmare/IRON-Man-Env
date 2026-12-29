@@ -36,6 +36,7 @@ First working MVP.
 - Local microphone only while armed; audio processed in memory and never written to disk.
 - Arabic illustrated HTML user guide, annotated screenshots, developer guide and QA report.
 - Automated test suite: **625 passed, 0 failed, 0 skipped**.
+- Released under the MIT License (see `LICENSE`).
 
 ### Verified
 
@@ -50,4 +51,3 @@ First working MVP.
 See [README.md](README.md#known-limits) and [docs/QA-Report.md](docs/QA-Report.md). The main gaps at
 this version are real-device end-to-end trigger testing and moving real application windows on
 multiple monitors.
-

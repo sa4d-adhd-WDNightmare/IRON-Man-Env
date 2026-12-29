@@ -91,6 +91,5 @@ explains how the SDK and caches are located.
 - [ ] No binaries, caches, secrets, audio or personal configuration are staged.
 - [ ] `CHANGELOG.md` updated when appropriate.
 
-By submitting a contribution you agree that it may be distributed under the project's license
-(the project owner should choose and add a `LICENSE` file before public release).
-
+By submitting a contribution you agree that it may be distributed under the project's
+[MIT License](LICENSE).
