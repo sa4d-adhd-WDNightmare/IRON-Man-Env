@@ -5,40 +5,39 @@ Author: `qa-review` (QA subagent). Date: 2026-12-28 (PT).
 Scope: QA-owned files only were written: `tests/IronManEnv.Tests/Core/**`, `scripts/**`, `docs/QA*`.
 No production code was changed by QA. Everything else below is from read-only inspection of the
 working tree while other agents were writing `Audio/**`, `Workspace/**`, `UI/**`, `Persistence/**`,
-`Runtime/**` (formerly `App/**`).
+`Runtime/**`.
+
+> **After QA:** the repository was reorganised into its final GitHub-style layout. The temporary
+> `test-core.ps1` / isolated-harness scripts were replaced by one `scripts\test.ps1` and the
+> `App/` source and test folders were renamed to `Runtime/` to match their namespace. Commands and
+> paths in this section reflect the final layout; the QA history below is preserved as written.
 
 ---
 
 ## 1. How to run
 
 The user profile is read-only for dotnet/NuGet/MSBuild and `pwsh` is not installed (Windows
-PowerShell 5.1 is), so the scripts point every cache at `<repo>\.tools` and build into
-`<repo>\.tools\qa-artifacts*` (git-ignored). No admin rights, GUI automation or microphone are used.
+PowerShell 5.1 is), so the scripts point SDK/NuGet/MSBuild caches at the sibling workspace cache
+`..\.tools\iron-man-env` (git-external and git-ignored) when the workspace-local SDK is used.
+No admin rights, GUI automation or microphone are used by the test suite.
 
 ```powershell
-# Core tests in the real test project (also compiles the other agents' code and tests)
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-core.ps1
+# Full test suite (also compiles the production code and tests)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1
 
-# Core tests only, in a generated Core-only harness (used while the full project was mid-edit)
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-core-isolated.ps1
-
-# Run everything (all agents' tests) with the same writable caches / isolated artifacts
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-core.ps1 -Filter "FullyQualifiedName~IronManEnv.Tests."
+# Optional subset using an xUnit filter
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1 -Filter "FullyQualifiedName~IronManEnv.Tests.Core"
 ```
 
-There are also `scripts\test-core.cmd` / `scripts\test-core-isolated.cmd` double-click wrappers.
-Useful parameters: `-Filter <xunit filter>` (both scripts), `-NoBuild` (test-core only),
-`-Dotnet <path>` (defaults to the sibling `..\.tools\dotnet\dotnet.exe`).
+Useful parameters for `scripts\test.ps1`: `-Filter <xunit filter>`, `-Configuration Release`
+(default), `-NoBuild`. `scripts\common.ps1` locates the SDK automatically: the sibling
+`..\.tools\dotnet\dotnet.exe` first, otherwise `dotnet` on `PATH`. On a normal development machine
+the system SDK and user caches are used unchanged.
 
-What the scripts set: `DOTNET_CLI_HOME=.tools\dotnet-home`, `TEMP/TMP=.tools\tmp`,
-`NUGET_PACKAGES=.tools\nuget`, `APPDATA=.tools\appdata\Roaming`, `LOCALAPPDATA=.tools\appdata\Local`,
-`DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`;
-tests are built with `--artifacts-path .tools\qa-artifacts` and `-p:UseSharedCompilation=false` so
-concurrent agent builds in the normal `bin/obj` do not collide.
-
-The isolated fallback generates `.tools\qa-core-harness\IronManEnv.CoreTests.csproj` which links only
-`src\IronManEnv\Core\*.cs` and `tests\IronManEnv.Tests\Core\*.cs` (test package versions mirror the
-real test csproj; keep in sync if that file changes).
+In the prepared workspace, `scripts\common.ps1` sets `DOTNET_CLI_HOME`, `TEMP/TMP`,
+`NUGET_PACKAGES`, `APPDATA` and `LOCALAPPDATA` under `..\.tools\iron-man-env\`. It never writes
+caches into the repository. The final `scripts\test.ps1` runs the normal xUnit test project; the
+temporary isolated Core harness used during the concurrent build has been removed.
 
 ---
 

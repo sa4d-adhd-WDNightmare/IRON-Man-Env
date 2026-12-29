@@ -10,6 +10,8 @@ A private, shortcut-armed voice and clap launcher for Windows. Create your own e
 
 **Arabic illustrated HTML guide (offline, with annotated screenshots and arrows):** [docs/IRON-Man-Env-Guide.ar.html](docs/IRON-Man-Env-Guide.ar.html)
 
+**Developer project map (Arabic HTML — folders, architecture, where to edit what):** [dev-explanation.html](dev-explanation.html)
+
 ## Contents
 
 1. [Install and start (portable build)](#1-install-and-start-portable-build)
@@ -41,10 +43,7 @@ A private, shortcut-armed voice and clap launcher for Windows. Create your own e
    ```
    IRON-Man-Env-win-x64\IRON-Man-Env.exe
    ```
-   If you are in this repository and the portable folder is already extracted, run:
-   ```
-   dist\IRON-Man-Env-win-x64\IRON-Man-Env.exe
-   ```
+   The extracted folder contains `IRON-Man-Env.exe`, `runtimes\`, `models\ggml-base.bin`, `README.md`, and `docs\`.
 3. **Allow microphone access** if Windows asks, or enable it beforehand in **Windows Settings → Privacy & security → Microphone → Let desktop apps access your microphone**. The microphone is not opened until you press the shortcut or choose **Listen Now**.
 4. The app opens on the **Settings** tab and adds an icon to the notification area (system tray). The header should show:
    - `Idle — mic off`
@@ -249,23 +248,23 @@ These screenshots use an isolated, test-only demo configuration; the example env
 
 ### Environments editor
 
-![Environments editor](docs/screenshots/environments.png)
+![Environments editor](docs/screenshots/raw/environments.png)
 
 ### Actions editor
 
-![Actions editor](docs/screenshots/actions.png)
+![Actions editor](docs/screenshots/raw/actions.png)
 
 ### Layout editor
 
-![Layout editor with four displays](docs/screenshots/layout.png)
+![Layout editor with four displays](docs/screenshots/raw/layout.png)
 
 ### Quick Targets editor
 
-![Quick Targets editor](docs/screenshots/quick-targets.png)
+![Quick Targets editor](docs/screenshots/raw/quick-targets.png)
 
 ### Settings
 
-![Settings](docs/screenshots/settings.png)
+![Settings](docs/screenshots/raw/settings.png)
 
 ---
 
@@ -323,10 +322,10 @@ A source run does not automatically include the model from the portable folder. 
 **Prepared workspace shortcut:** in this workspace the .NET SDK is not on the system `PATH`. From the project root, this helper uses the workspace SDK when present, otherwise a system-installed `dotnet`, and starts the source build:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-from-source.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start-from-source.ps1
 ```
 
-When the helper uses the workspace-local SDK, it keeps source-run settings in `.tools\source-run-data` and the rest of its build state in `.tools\`.
+When the helper uses the workspace-local SDK, it uses the sibling external workspace cache `..\.tools\iron-man-env\` for app data, build state and the cached local model — outside this repository. A normal clone with the .NET SDK on `PATH` uses your regular SDK, app data and user caches instead.
 
 ### Build, test, and publish
 
@@ -348,31 +347,61 @@ https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
 In this prepared workspace, run the complete test suite with Windows PowerShell:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-core.ps1 -Filter "FullyQualifiedName~IronManEnv.Tests."
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1
 ```
 
-See [docs/QA-Report.md](docs/QA-Report.md) for the full QA audit, test inventory, defect history, and residual risks.
+Or rebuild the portable release (app + bundled model + README + docs, as one ZIP) with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1
+```
+
+`scripts\common.ps1` is the shared SDK/cache locator used by the other scripts. It automatically uses `..\.tools\dotnet\dotnet.exe` when present, otherwise `dotnet` on `PATH`. No global tools or admin rights are needed.
+
+See [dev-explanation.html](dev-explanation.html) for the full developer map and [docs/QA-Report.md](docs/QA-Report.md) for the QA audit, test inventory, defect history, and residual risks.
 
 ### Project structure
 
 ```
 IRON-Man-Env/
-  IRON-Man-Env.sln
-  README.md
+  .github/
+    ISSUE_TEMPLATE/            bug report and feature request forms
+    pull_request_template.md
+    workflows/ci.yml           Windows restore, build, test and publish check
+  docs/
+    IRON-Man-Env-Guide.ar.html complete Arabic illustrated user guide
+    QA-Report.md               QA audit, defect history and residual risks
+    screenshots/raw/           raw UI captures used by README and generator
+    screenshots/annotated/     generated numbered/arrow screenshots for the guide
+  scripts/
+    common.ps1                 shared SDK/cache discovery for the helper scripts
+    start-from-source.ps1      run the app from source
+    test.ps1                   run the xUnit suite
+    publish.ps1                build the portable ZIP and checksum
+    docs/                      guide template + screenshot/guide generator scripts
   src/IronManEnv/
     Program.cs                 single-instance bootstrap, error log, smoke modes
-    App/                       AppController, HotkeyManager, smoke runners
+    Runtime/                   AppController, HotkeyManager, smoke runners
     Core/                      settings models, trigger matcher/validator, layout math
     Audio/                     NAudio capture, clap/speech detection, Whisper, TriggerService
     Workspace/                 display enumeration, command quoting, launch/window placement
     Persistence/               atomic local JSON settings store
     UI/                        WinForms pages, action dialog, visual LayoutCanvas
-  tests/IronManEnv.Tests/      xUnit tests (Core, Audio, Workspace, UI, Persistence, Runtime)
-  tools/                       workspace dotnet/start helpers
-  scripts/                     QA test runners
-  docs/                        QA report and screenshots
-  dist/IRON-Man-Env-win-x64/   ready self-contained runnable build (includes model)
+    IronManEnv.csproj
+    app.manifest
+  tests/IronManEnv.Tests/      xUnit tests mirroring the source modules
+  .editorconfig                shared code style
+  .gitattributes               consistent line endings / binary markers
+  .gitignore                   build output, local caches and release staging
+  CHANGELOG.md
+  CONTRIBUTING.md
+  SECURITY.md
+  dev-explanation.html          developer map of this structure
+  IRON-Man-Env.sln
+  README.md
 ```
+
+`bin/`, `obj/`, `.tools/` and `dist/` are generated and ignored by Git; `dist\` holds release artifacts made by `scripts\publish.ps1`. The repository contains source once, under `src\`, and docs once, under `docs\`; copying docs or the README into a release ZIP is a packaging step, not another source copy.
 
 Developer-only smoke modes of the executable:
 

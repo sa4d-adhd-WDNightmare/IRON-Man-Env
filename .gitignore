@@ -1,11 +1,30 @@
+# .NET build output
 bin/
 obj/
+artifacts/
+TestResults/
+
+# IDEs and local tooling
 .vs/
+.vscode/
+.idea/
 *.user
 *.suo
-artifacts/
-dist/
-TestResults/
+*.DotSettings.user
 .tools/
-*.log
+
+# Generated release packages and local caches
+dist/
 *.zip
+*.nupkg
+*.log
+
+# Large local model files (the portable release bundles a copy; the repo does not)
+models/
+*.ggml
+*.part
+*.bin
+
+# OS metadata
+Thumbs.db
+.DS_Store

@@ -20,6 +20,7 @@ public sealed class AppController : IAppController
     private readonly HotkeyManager _hotkeys;
     private readonly SemaphoreSlim _runGate = new(1, 1);
     private readonly List<string> _startupProblems = new();
+    private readonly bool _hotkeyRegistrationEnabled;
 
     private ISpeechRecognizer _recognizer = null!;
     private ITriggerService _triggerService = null!;
@@ -43,6 +44,7 @@ public sealed class AppController : IAppController
         ModelDirectory = !File.Exists(localDefault) && File.Exists(bundledDefault) ? bundledModelDirectory : localModelDirectory;
 
         _uiContext = SynchronizationContext.Current;
+        _hotkeyRegistrationEnabled = registerHotkey;
         _store = new SettingsStore(DataDirectory);
         var load = _store.Load();
         Settings = load.Settings;
@@ -207,7 +209,7 @@ public sealed class AppController : IAppController
 
         snapshot.Trigger.Hotkey = parsedHotkey.Canonical;
         var previousHotkey = Settings.Trigger.Hotkey;
-        if (!_hotkeys.Register(snapshot.Trigger.Hotkey, out var registerError))
+        if (_hotkeyRegistrationEnabled && !_hotkeys.Register(snapshot.Trigger.Hotkey, out var registerError))
             return new SaveSettingsResult(false, $"The shortcut '{snapshot.Trigger.Hotkey}' could not be registered: {registerError}",
                 new[] { registerError });
 
@@ -218,7 +220,7 @@ public sealed class AppController : IAppController
         }
         catch (Exception ex)
         {
-            _hotkeys.Register(previousHotkey, out _);
+            if (_hotkeyRegistrationEnabled) _hotkeys.Register(previousHotkey, out _);
             return new SaveSettingsResult(false, $"Could not save settings: {ex.Message}", new[] { ex.Message });
         }
 
@@ -456,9 +458,12 @@ public sealed class AppController : IAppController
         {
             var load = _store.Load();
             Settings = load.Settings;
-            _hotkeys.Register(Settings.Trigger.Hotkey, out var hotkeyError);
-            if (!string.IsNullOrWhiteSpace(hotkeyError))
-                RaiseNotification($"The shortcut '{Settings.Trigger.Hotkey}' could not be registered: {hotkeyError}", true);
+            if (_hotkeyRegistrationEnabled)
+            {
+                _hotkeys.Register(Settings.Trigger.Hotkey, out var hotkeyError);
+                if (!string.IsNullOrWhiteSpace(hotkeyError))
+                    RaiseNotification($"The shortcut '{Settings.Trigger.Hotkey}' could not be registered: {hotkeyError}", true);
+            }
             SwapPipelineAsync().ConfigureAwait(false).GetAwaiter().GetResult();
             LoadDisplays(raiseEvent: false);
             SettingsChanged?.Invoke(this, EventArgs.Empty);

@@ -12,9 +12,9 @@ from typing import Iterable
 from PIL import Image, ImageDraw, ImageFont
 
 
-ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "docs" / "screenshots"
-OUTPUT = SOURCE / "ar"
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "docs" / "screenshots" / "raw"
+OUTPUT = ROOT / "docs" / "screenshots" / "annotated"
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
 LEFT, TOP, RIGHT, BOTTOM = 150, 115, 150, 110
@@ -100,7 +100,7 @@ def build(original: str, output: str, callouts: Iterable[Callout]) -> None:
         draw.text((cx, cy - 1), str(callout.number), font=font, fill=INK, anchor="mm")
 
     canvas.convert("RGB").save(OUTPUT / output, optimize=True)
-    print(f"{original} -> screenshots/ar/{output}  ({canvas.width}x{canvas.height})")
+    print(f"{original} -> screenshots/annotated/{output}  ({canvas.width}x{canvas.height})")
 
 
 RIGHT_EDGE = 1290

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>خريطة مشروع IRON-Man-Env للمطوّرين — هيكل المشروع والمعمارية</title>
+  <style>
+    :root{
+      --navy:#0b1f3a;--navy2:#153357;--gold:#ffb703;--gold2:#ffd166;--goldsoft:#fff4d6;
+      --ink:#17263a;--muted:#56677c;--paper:#edf2f8;--white:#fff;--line:#d7e0eb;
+      --blue:#0b5cad;--bluesoft:#eaf4ff;--teal:#0d766e;--tealsoft:#e5f6f3;
+      --red:#a72a1e;--redsoft:#fff1ee;--radius:20px;--shadow:0 12px 38px rgba(11,31,58,.08);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:78px}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI","Tahoma","Noto Sans Arabic","Arial",sans-serif;font-size:16.5px;line-height:1.9}
+    a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+    strong{color:var(--navy)}
+    .hero{position:relative;overflow:hidden;color:#fff;padding:46px 22px 44px;background:radial-gradient(850px 400px at 12% -20%,rgba(255,183,3,.22),transparent 65%),radial-gradient(700px 420px at 95% 0%,rgba(56,189,248,.14),transparent 65%),linear-gradient(135deg,#08182e,#0c2343 58%,#123056)}
+    .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.17;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:44px 44px}
+    .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+    .eyebrow{display:inline-block;color:var(--gold2);font-weight:700;border:1px solid rgba(255,209,102,.32);background:rgba(255,209,102,.08);border-radius:999px;padding:4px 15px;font-size:.88rem}
+    .hero h1{font-size:clamp(2rem,4.2vw,3.55rem);line-height:1.28;margin:16px 0 8px;font-weight:800}
+    .hero h1 .en{direction:ltr;unicode-bidi:isolate;display:inline-block}
+    .hero p{max-width:900px;color:#d6e3f3;font-size:1.06rem;margin:0 0 18px}
+    .pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+    .pill{border:1px solid rgba(255,255,255,.17);background:rgba(255,255,255,.075);border-radius:999px;padding:4px 13px;color:#dce8f7;font-size:.87rem}
+    .pill b{color:var(--gold2)}
+    .topnav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 5px 18px rgba(11,31,58,.06)}
+    .topnav .wrap{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px}
+    .topnav a{color:var(--navy);font-size:.88rem;font-weight:650;padding:5px 11px;border-radius:9px;white-space:nowrap}
+    .topnav a:hover{background:var(--goldsoft);text-decoration:none}
+    .page{max-width:1180px;margin:26px auto 70px;padding:0 22px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px 31px 30px;margin-bottom:22px;box-shadow:var(--shadow);scroll-margin-top:72px}
+    .card h2{font-size:clamp(1.4rem,2.4vw,1.85rem);color:var(--navy);margin:0 0 8px;line-height:1.45;display:flex;align-items:center;gap:12px}
+    .card h2 .n{display:inline-grid;place-items:center;min-width:43px;height:43px;border-radius:13px;background:var(--navy);color:var(--gold);font-family:"Segoe UI",Arial,sans-serif;font-size:1rem;font-weight:800;direction:ltr}
+    .card h3{font-size:1.15rem;color:var(--navy);margin:24px 0 7px}
+    .sub{color:var(--muted);margin:0 0 12px}
+    p{margin:.5em 0 .95em}
+    ul,ol{padding-inline-start:1.45em;margin:.4em 0 1em}li{margin:.3em 0}
+    .ui{direction:ltr;unicode-bidi:isolate;font-weight:650;color:#12395f;white-space:nowrap}
+    code{direction:ltr;unicode-bidi:isolate;font-family:"Cascadia Mono","Consolas","Courier New",monospace;font-size:.89em;background:#edf2f8;color:#0b3c68;border-radius:6px;padding:.12em .4em;white-space:nowrap}
+    pre{direction:ltr;text-align:left;background:#0a1b32;color:#e7eef8;border:1px solid #233d60;border-inline-start:4px solid var(--gold);border-radius:14px;padding:16px 19px;overflow:auto;line-height:1.68;font-family:"Cascadia Mono","Consolas","Courier New",monospace;font-size:.88rem;margin:13px 0 18px;white-space:pre;tab-size:2}
+    pre code{background:transparent;color:inherit;padding:0;white-space:inherit;font-size:inherit}
+    pre.tree{font-size:.84rem;line-height:1.62;white-space:pre}
+    .note,.tip,.warn{padding:13px 17px;border-radius:14px;margin:14px 0;border-inline-start:5px solid;font-size:.95rem;line-height:1.85}
+    .note{background:var(--bluesoft);border-color:#2780cf}.tip{background:var(--tealsoft);border-color:#12a594}.warn{background:var(--goldsoft);border-color:#e9a300}
+    .table-wrap{overflow-x:auto;margin:15px 0 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    table{width:100%;border-collapse:collapse;min-width:680px;text-align:right}
+    th{background:var(--navy);color:#fff;padding:10px 14px;font-size:.89rem;border-inline-start:1px solid rgba(255,255,255,.08);white-space:nowrap}
+    th:first-child{border-inline-start:0}
+    td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top;font-size:.92rem;line-height:1.78}
+    tbody tr:nth-child(even) td{background:#f8fafc}
+    td:first-child{font-weight:650;color:var(--navy)}
+    .small{font-size:.88rem;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:14px 0 4px}
+    .stat{border:1px solid var(--line);border-radius:15px;background:#fbfcfe;padding:13px 15px}
+    .stat b{display:block;color:var(--navy);font-size:1.55rem;line-height:1.35;direction:ltr;text-align:right;font-family:"Segoe UI",Arial,sans-serif}
+    .stat span{display:block;color:var(--muted);font-size:.85rem}
+    .arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0 8px;counter-reset:step}
+    .layer{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fbfcfe;position:relative;min-width:0;overflow-wrap:anywhere}
+    .layer h4{margin:0 0 4px;color:var(--navy);font-size:1rem;display:flex;align-items:center;gap:8px}
+    .layer .tag{font-size:.74rem;color:#654d00;background:var(--goldsoft);border:1px solid #efd183;border-radius:99px;padding:0 8px;font-weight:700;direction:ltr;white-space:nowrap}
+    .layer p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.75}
+    .layer.core{border-color:#f0c76a;background:#fffcf3}
+    .layer.runtime{border-color:#b8d5ee;background:#f5faff}
+    .layer.ui-layer{border-color:#c2d7e9}
+    .flowline{text-align:center;color:#cc8800;font-weight:900;font-size:1.35rem;line-height:1.2;margin:1px 0}
+    .checklist{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+    .checklist li{position:relative;padding:10px 42px 10px 14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;margin:0;line-height:1.8}
+    .checklist li::before{content:"✓";position:absolute;right:13px;top:11px;width:21px;height:21px;border-radius:6px;background:var(--gold);color:var(--navy);font-weight:800;font-size:.8rem;display:grid;place-items:center;font-family:"Segoe UI",Arial,sans-serif}
+    .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:15px 0 18px}
+    .step{flex:1 1 145px;min-width:130px;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:#fbfcfe}
+    .step b{display:block;color:var(--navy);font-size:.92rem;line-height:1.6}
+    .step span{display:block;color:var(--muted);font-size:.82rem;line-height:1.65}
+    .flow .arrow{align-self:center;color:#de9700;font-weight:900;font-size:1.35rem}
+    .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:14px 0}
+    .mini{border:1px solid var(--line);border-radius:15px;padding:14px 16px;background:#fbfcfe}
+    .mini h3,.mini h4{margin:0 0 5px;font-size:1rem;color:var(--navy)}
+    .mini p{margin:0;color:var(--muted);font-size:.91rem;line-height:1.8}
+    .footer{max-width:1180px;margin:0 auto 38px;padding:0 22px;text-align:center;color:var(--muted);font-size:.88rem}
+    .backtop{position:fixed;inset-inline-start:20px;bottom:20px;width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold);border:2px solid var(--gold);font-weight:900;font-size:1.25rem;box-shadow:0 8px 20px rgba(11,31,58,.24)}
+    .backtop:hover{text-decoration:none}
+    @media (max-width:720px){
+      body{font-size:15.5px}.hero{padding:32px 18px}.page{padding:0 12px;margin-top:18px}.card{padding:21px 16px 23px}
+      .card h2{align-items:flex-start}.topnav .wrap{padding:7px 8px}.topnav a{font-size:.8rem;padding:4px 8px}
+      pre{font-size:.79rem}.flow .arrow{display:none}.step{flex-basis:calc(50% - 4px)}
+    }
+    @media print{.topnav,.backtop{display:none}.hero{background:#fff;color:#000;padding:0 0 14px;border-bottom:2px solid #000}.hero p,.hero h1{color:#000}.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+  </style>
+</head>
+<body id="top">
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">دليل المطوّرين • خريطة المشروع</span>
+      <h1>هيكل <span class="en">IRON-Man-Env</span> للمطوّرين</h1>
+      <p>مرجع واحد لفهم أين يعيش كل ملف، وكيف تتصل الوحدات، وأين تبدأ التعديل، وما الذي يُولَّد تلقائيًا ولا يُرفع إلى GitHub. المشروع منظم بأسلوب مستودع GitHub نظيف: مصدر واحد، اختبارات مقابلة له، توثيق واضح، وسكربتات وسير عمل CI.</p>
+      <div class="pills">
+        <span class="pill"><b>1</b> ملف حل</span>
+        <span class="pill"><b>2</b> مشروعان .NET</span>
+        <span class="pill"><b>6</b> وحدات مصدر</span>
+        <span class="pill"><b>625</b> اختبارًا</span>
+        <span class="pill">لا مجلدات مصدر مكررة</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="topnav" aria-label="أقسام دليل المطوّر">
+    <div class="wrap">
+      <a href="#tree">الشجرة النهائية</a>
+      <a href="#rules">قواعد التنظيم</a>
+      <a href="#architecture">المعمارية</a>
+      <a href="#map">أين أعدّل؟</a>
+      <a href="#modules">الوحدات</a>
+      <a href="#workflow">سير التطوير</a>
+      <a href="#source-build">البناء والتشغيل</a>
+      <a href="#release">النشر على GitHub</a>
+      <a href="docs/IRON-Man-Env-Guide.ar.html">دليل المستخدم</a>
+      <a href="README.md">README</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <section class="card" id="tree">
+      <h2><span class="n">01</span> الشجرة النهائية للمشروع</h2>
+      <p class="sub">هذه هي البنية التي يجب أن تراها بعد فك ضغط نسخة المصدر (بدون ملفات البناء المؤقتة).</p>
+      <pre class="tree"><code>IRON-Man-Env/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.yml
+│   │   └── feature_request.yml
+│   ├── workflows/
+│   │   └── ci.yml
+│   ├── dependabot.yml
+│   └── pull_request_template.md
+├── docs/
+│   ├── IRON-Man-Env-Guide.ar.html      الدليل العربي المصوّر (مولّد ومستقل)
+│   ├── QA-Report.md                    تدقيق الجودة والمخاطر
+│   └── screenshots/
+│       ├── raw/                        اللقطات الأصلية (مصدر التوليد)
+│       └── annotated/                  اللقطات المرقّمة بالأسهم (مولّدة)
+├── scripts/
+│   ├── common.ps1                      اكتشاف SDK ومجلدات الكاش المشترك
+│   ├── start-from-source.ps1           تشغيل التطبيق من المصدر
+│   ├── test.ps1                        تشغيل كل الاختبارات
+│   ├── publish.ps1                     بناء الحزمة المحمولة + ZIP + SHA-256
+│   └── docs/
+│       ├── arabic_guide.template.html  قالب الدليل العربي
+│       ├── generate_arabic_screenshots.py
+│       └── pack_arabic_guide.py
+├── src/
+│   └── IronManEnv/
+│       ├── Audio/                      الصوت والتصفيق وWhisper
+│       ├── Core/                       النماذج والعقود والتحقق والتخطيط
+│       ├── Persistence/                تخزين JSON المحلي
+│       ├── Runtime/                    AppController والاختصار وأدوات الفحص
+│       ├── UI/                         WinForms ومحرر Layout
+│       ├── Workspace/                  الشاشات وتشغيل النوافذ
+│       ├── Program.cs
+│       ├── IronManEnv.csproj
+│       └── app.manifest
+├── tests/
+│   └── IronManEnv.Tests/
+│       ├── Audio/
+│       ├── Core/
+│       ├── Persistence/
+│       ├── Runtime/
+│       ├── UI/
+│       ├── Workspace/
+│       └── IronManEnv.Tests.csproj
+├── .editorconfig
+├── .gitattributes
+├── .gitignore
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── dev-explanation.html                 هذا الملف
+├── IRON-Man-Env.sln
+├── README.md
+└── SECURITY.md</code></pre>
+      <div class="note"><strong>مولّد ولا يُرفع إلى Git:</strong> <code>bin/</code> و<code>obj/</code> و<code>artifacts/</code> و<code>TestResults/</code> داخل مشاريع .NET، وكذلك <code>.tools/</code> و<code>dist/</code> في جذر المشروع. لا توجد نسخة ثانية من الشيفرة أو الوثائق داخل المستودع؛ ملفات <code>dist/</code> مجرد حزم إصدار مبنية من هذا المصدر.</div>
+    </section>
+
+    <section class="card" id="rules">
+      <h2><span class="n">02</span> قواعد التنظيم — لماذا هذا الهيكل؟</h2>
+      <div class="stats">
+        <div class="stat"><b>src/</b><span>مصدر واحد فقط</span></div>
+        <div class="stat"><b>tests/</b><span>اختبارات مقابلة للوحدات</span></div>
+        <div class="stat"><b>docs/</b><span>التوثيق والوسائط</span></div>
+        <div class="stat"><b>.github/</b><span>التعاون والأتمتة</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>المسار</th><th>يُرفع إلى Git؟</th><th>الدور</th></tr></thead>
+          <tbody>
+            <tr><td><code>src/IronManEnv/</code></td><td>نعم</td><td>كل شيفرة الإنتاج مرة واحدة، في مشروع .NET واحد باسم <code>IronManEnv</code>.</td></tr>
+            <tr><td><code>tests/IronManEnv.Tests/</code></td><td>نعم</td><td>مشروع xUnit واحد. مجلداته تطابق وحدات المصدر حتى يسهل العثور على اختبار أي ميزة.</td></tr>
+            <tr><td><code>docs/</code></td><td>نعم</td><td>الدليل العربي، تقرير QA، اللقطات الخام والمشروحة. ملف HTML العربي المكتمل يحتوي نسخًا مدمجة من الصور المشروحة لأنه ملف تسليم مستقل يعمل دون إنترنت.</td></tr>
+            <tr><td><code>scripts/</code></td><td>نعم</td><td>دخول موحّد للمطوّر: تشغيل، اختبار، نشر، وتوليد وثائق. لم يعد هناك مجلد <code>tools/</code> منفصل ولا سكربتات اختبار مكررة.</td></tr>
+            <tr><td><code>.github/</code></td><td>نعم</td><td>GitHub Actions، Dependabot، قوالب المشكلات وطلبات السحب.</td></tr>
+            <tr><td><code>README.md</code> + <code>CHANGELOG.md</code> + <code>CONTRIBUTING.md</code> + <code>SECURITY.md</code></td><td>نعم</td><td>ملفات المستودع الأساسية التي يتوقعها أي مطوّر أو مساهم جديد على GitHub.</td></tr>
+            <tr><td><code>dev-explanation.html</code></td><td>نعم</td><td>هذا الدليل: خريطة معمارية وهيكلية للمطوّرين.</td></tr>
+            <tr><td><code>bin/</code>، <code>obj/</code>، <code>artifacts/</code>، <code>TestResults/</code></td><td>لا (مستبعدة)</td><td>نواتج البناء والاختبار لكل مشروع. تُنشأ محليًا أو في CI.</td></tr>
+            <tr><td><code>.tools/</code></td><td>لا (مستبعد)</td><td>كاش محلي خاص بمساحة العمل هذه. السكربتات تضع الكاش الخارجي في <code>..\.tools\iron-man-env\</code>.</td></tr>
+            <tr><td><code>dist/</code> و<code>*.zip</code></td><td>لا (مستبعدة)</td><td>الحزم الناتجة عن <code>scripts\publish.ps1</code> وأرشيف المصدر. تُرفع إلى GitHub Releases وليست جزءًا من الشيفرة.</td></tr>
+            <tr><td><code>*.bin</code> / <code>models/</code></td><td>لا</td><td>نموذج Whisper كبير (نحو 148 ميجابايت). يُنزّل عند الحاجة أو يُضمّن في الحزمة المحمولة.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tip"><strong>لماذا لا يوجد مجلد <code>tools/</code> الآن؟</strong> كل ما كان فيه نُقل إلى مكانه الصحيح: سكربتات التشغيل والاختبار والنشر في <code>scripts/</code>، وأدوات توليد الوثائق في <code>scripts/docs/</code>. لا توجد نسخة ثانية من أي سكربت أو ملف توثيق داخل المستودع.</div>
+      <div class="warn"><strong>ملاحظة عن الحزمة المحمولة:</strong> ملف ZIP الجاهز للمستخدم النهائي يحتوي طبيعيًا على نسخة من <code>README.md</code> و<code>docs/</code> لتعمل الروابط دون إنترنت. هذه نسخة تغليف ينتجها <code>scripts\publish.ps1</code> وقت الإصدار، وليست مصدرًا ثانيًا يُحرَّر يدويًا. المصدر الوحيد للتعديل هو ملفات المستودع.</div>
+    </section>
+
+    <section class="card" id="architecture">
+      <h2><span class="n">03</span> المعمارية واتجاه الاعتماديات</h2>
+      <p>التطبيق مقسّم إلى وحدات لها مسؤوليات واضحة. القاعدة الذهبية: <strong>Core لا يعرف شيئًا عن الواجهة أو الصوت أو Windows</strong>، و<strong>UI لا تتحدث مباشرة إلى المحركات</strong> بل عبر العقود.</p>
+      <pre><code>                 ┌──────────────────────────────┐
+                 │       UI (WinForms)          │
+                 │ MainForm*, ActionDialog,     │
+                 │ LayoutCanvas                 │
+                 └──────────────┬───────────────┘
+                                │ IAppController / Models / Events
+                                ▼
+┌─────────────────────────────────────────────────────────────┐
+│                        CORE                                 │
+│ Models, Contracts, ICommandMatcher, TriggerValidator,       │
+│ PhraseMatcher/Normalizer, LayoutMath                       │
+└─────────────────────────────────────────────────────────────┘
+                                ▲
+                                │ implements / uses
+                 ┌──────────────┴───────────────┐
+                 │   RUNTIME (AppController)    │
+                 │  hotkey + pipeline + runner  │
+                 └───┬──────────┬───────────┬───┘
+                     │          │           │
+          ┌──────────▼─┐  ┌─────▼─────┐  ┌──▼────────────┐
+          │   AUDIO    │  │ WORKSPACE │  │ PERSISTENCE   │
+          │ TriggerSvc │  │ displays  │  │ SettingsStore │
+          │ Whisper    │  │ windows   │  │ JSON          │
+          └────────────┘  └───────────┘  └───────────────┘</code></pre>
+      <div class="arch">
+        <div class="layer ui-layer"><h4>UI <span class="tag">WinForms</span></h4><p>واجهة الإعدادات والمحرر المرئي. تحرر نسخة <code>_draft</code> من الإعدادات ولا تعرف شيئًا عن NAudio أو Win32 أو Whisper.</p></div>
+        <div class="layer runtime"><h4>Runtime <span class="tag">composition root</span></h4><p><code>AppController</code> يطبّق <code>IAppController</code>، يملك الاختصار، ينشئ <code>TriggerService</code> و<code>WorkspaceRunner</code>، ويحوّل الأحداث إلى إشعارات.</p></div>
+        <div class="layer core"><h4>Core <span class="tag">pure logic</span></h4><p>نماذج البيانات، العقود، مطابقة الصوت، التحقق من عدم التعارض، رياضيات التخطيط. يمكن اختبارها بلا Windows أو صوت.</p></div>
+        <div class="layer"><h4>Audio <span class="tag">local only</span></h4><p><code>TriggerService</code> يدير جلسة واحدة: ميكروفون ثم كاشف تصفيق/VAD ثم إغلاق ثم Whisper محلي. لا يحفظ تسجيلات.</p></div>
+        <div class="layer"><h4>Workspace <span class="tag">Win32</span></h4><p>اكتشاف الشاشات، بناء أوامر PowerShell/CMD، تشغيل الإجراءات، انتظار النوافذ، إعادة استخدامها ووضعها.</p></div>
+        <div class="layer"><h4>Persistence <span class="tag">JSON</span></h4><p><code>SettingsStore</code> قراءة/كتابة ذرّية لـ <code>settings.json</code> مع التعامل مع الملف التالف واسترجاع نسخة احتياطية.</p></div>
+      </div>
+      <div class="flowline">▼ ▼ ▼</div>
+      <p class="small">اتجاه القراءة: الوحدات العليا تعتمد على <code>Core</code> فقط أو على العقود. لا تعتمد <code>Core</code> على أي مجلد آخر. <code>Runtime</code> هو المكان الوحيد الذي يعرف الجميع ويجمعهم.</p>
+    </section>
+
+    <section class="card" id="map">
+      <h2><span class="n">04</span> أين أعدّل ماذا؟</h2>
+      <p class="sub">خريطة سريعة من نوع المهمة إلى الملفات المسؤولة. ابدأ من هنا قبل أي تعديل.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>إذا أردت…</th><th>ابدأ من هذه الملفات</th><th>اختبرها/حدّثها في</th></tr></thead>
+          <tbody>
+            <tr><td>تغيير تصميم الواجهة أو إضافة زر</td><td><code>src/IronManEnv/UI/MainForm*.cs</code>، <code>ActionDialog.cs</code>، <code>LayoutCanvas.cs</code>، <code>UiTheme.cs</code></td><td><code>tests/.../UI</code> إن تغيّر منطق خالص، ثم أعد توليد لقطات الدليل.</td></tr>
+            <tr><td>تعديل الاختصار العام</td><td><code>Runtime/HotkeyManager.cs</code> (التحليل والتسجيل)، <code>Runtime/AppController.cs</code>، <code>UI/MainForm.Settings.cs</code></td><td><code>tests/.../Runtime/HotkeyParserTests.cs</code></td></tr>
+            <tr><td>تغيير دورة الاستماع أو الإلغاء أو المهلة</td><td><code>Audio/TriggerService.cs</code>، <code>Runtime/AppController.cs</code></td><td><code>tests/.../Audio/TriggerServiceTests.cs</code></td></tr>
+            <tr><td>معايرة كاشف التصفيق أو VAD</td><td><code>Audio/ClapDetector.cs</code>، <code>Audio/SpeechActivityDetector.cs</code>، <code>Audio/TriggerService.cs</code></td><td><code>tests/.../Audio/*DetectorTests.cs</code></td></tr>
+            <tr><td>تغيير نموذج Whisper أو تنزيله</td><td><code>Audio/WhisperSpeechRecognizer.cs</code>، <code>Audio/WhisperModelManager.cs</code></td><td><code>tests/.../Audio/Whisper*Tests.cs</code> ثم فحص حقيقي بنموذج.</td></tr>
+            <tr><td>إضافة نوع إجراء جديد</td><td><code>Core/Models.cs</code> (ActionKind)، <code>Core/TriggerValidator.cs</code>، <code>Workspace/CommandLineBuilder.cs</code>، <code>Workspace/WorkspaceRunner.cs</code>، <code>UI/ActionDialog.cs</code></td><td>اختبارات Core + Workspace + الـ UI، وتوثيق النوع.</td></tr>
+            <tr><td>تعديل قواعد التخطيط أو الشاشات</td><td><code>Core/LayoutMath.cs</code>، <code>Workspace/WindowsDisplayService.cs</code>، <code>UI/LayoutCanvas.cs</code>، <code>UI/LayoutGeometry.cs</code></td><td><code>tests/.../Core/LayoutMathTests.cs</code>، <code>tests/.../UI/LayoutGeometryTests.cs</code>، <code>tests/.../Workspace</code></td></tr>
+            <tr><td>تعديل اكتشاف النوافذ أو إعادة استخدامها</td><td><code>Workspace/WindowsWindowService.cs</code>، <code>Workspace/WorkspaceRunner.cs</code></td><td><code>tests/.../Workspace/WorkspaceRunnerTests.cs</code> (باستخدام fakes)</td></tr>
+            <tr><td>تعديل شكل الإعدادات المحفوظة</td><td><code>Core/Models.cs</code> + <code>Persistence/SettingsStore.cs</code> (وإن لزم ترقية schema)</td><td><code>tests/.../Persistence/SettingsStoreTests.cs</code> + <code>Core/ModelContractTests.cs</code></td></tr>
+            <tr><td>تعديل مطابقة العبارات أو كشف التعارض</td><td><code>Core/PhraseMatcher.cs</code>، <code>Core/TriggerValidator.cs</code></td><td><code>tests/.../Core/CommandMatcherTests.cs</code>، <code>TriggerValidatorTests.cs</code></td></tr>
+            <tr><td>تعديل الدليل العربي أو صوره</td><td><code>scripts/docs/arabic_guide.template.html</code>، <code>scripts/docs/*.py</code></td><td><code>docs/screenshots/raw/</code> ← <code>annotated/</code> ← <code>docs/IRON-Man-Env-Guide.ar.html</code></td></tr>
+            <tr><td>تعديل CI أو قوالب GitHub</td><td><code>.github/workflows/ci.yml</code>، <code>.github/ISSUE_TEMPLATE/</code>، <code>.github/pull_request_template.md</code></td><td>تحقق محليًا من YAML وملفات القوالب قبل الدفع.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="modules">
+      <h2><span class="n">05</span> الوحدات بالتفصيل</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الوحدة</th><th>المسؤولية</th><th>أهم الملفات</th><th>الاختبارات المقابلة</th></tr></thead>
+          <tbody>
+            <tr><td><code>Core</code></td><td>نماذج JSON، العقود بين الطبقات، تطبيع العبارات ومطابقتها، التحقق من عدم التعارض، تحويل النسب المئوية إلى بكسلات.</td><td><code>Models.cs</code>، <code>Contracts.cs</code>، <code>PhraseMatcher.cs</code>، <code>TriggerValidator.cs</code>، <code>LayoutMath.cs</code></td><td><code>tests/IronManEnv.Tests/Core</code> — 318 حالة</td></tr>
+            <tr><td><code>Audio</code></td><td>التقاط الميكروفون 16kHz/16-bit/mono، كاشف التصفيق، VAD، بناء WAV في الذاكرة، Whisper.net، إدارة النموذج، آلة حالة الجلسة.</td><td><code>TriggerService.cs</code>، <code>ClapDetector.cs</code>، <code>SpeechActivityDetector.cs</code>، <code>WhisperSpeechRecognizer.cs</code>، <code>WhisperModelManager.cs</code>، <code>WaveAudioBuffer.cs</code></td><td><code>tests/IronManEnv.Tests/Audio</code> — 147 حالة</td></tr>
+            <tr><td><code>Workspace</code></td><td>قراءة الشاشات ودورانها، فحص اكتمالها قبل التشغيل، بناء وسائط التطبيقات والسكربتات، تشغيل العمليات، العثور على النوافذ وإعادة استخدامها/وضعها.</td><td><code>WindowsDisplayService.cs</code>، <code>WindowsWindowService.cs</code>، <code>WorkspaceRunner.cs</code>، <code>CommandLineBuilder.cs</code>، <code>WorkspacePreflight.cs</code></td><td><code>tests/IronManEnv.Tests/Workspace</code> — 73 حالة</td></tr>
+            <tr><td><code>Persistence</code></td><td>تحميل/حفظ JSON محلي بشكل ذرّي، نسخ احتياطي للملف التالف، تطبيع الحقول الناقصة. لا يحتوي منطق واجهة.</td><td><code>SettingsStore.cs</code></td><td><code>tests/IronManEnv.Tests/Persistence</code> — 21 حالة</td></tr>
+            <tr><td><code>Runtime</code></td><td>نقطة تجميع الخدمات: <code>AppController</code>، تسجيل الاختصار، تنفيذ الأوامر، الإشعارات، تأكيد الإجراءات، أوضاع الفحص. مساحة الأسماء <code>IronManEnv.Runtime</code> مطابقة للمجلد.</td><td><code>AppController.cs</code>، <code>HotkeyManager.cs</code>، <code>SmokeTestRunner.cs</code>، <code>UiSmokeTestRunner.cs</code>، <code>SpeechModelSmokeRunner.cs</code>، <code>MicSmokeRunner.cs</code>، <code>Program.cs</code></td><td><code>tests/IronManEnv.Tests/Runtime</code> — 17 حالة</td></tr>
+            <tr><td><code>UI</code></td><td>صفحات WinForms الرئيسية (جزئية <code>MainForm.*.cs</code>)، نافذة الإجراء، محرر Layout المرئي، حسابات الرسم، السمة، أدوات مساعدة.</td><td><code>MainForm.cs</code>، <code>MainForm.Environments.cs</code>، <code>MainForm.QuickTargets.cs</code>، <code>MainForm.Settings.cs</code>، <code>ActionDialog.cs</code>، <code>LayoutCanvas.cs</code>، <code>LayoutGeometry.cs</code></td><td><code>tests/IronManEnv.Tests/UI</code> — 49 حالة</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">إجمالي الاختبارات: 625 حالة. الأعداد حسب آخر تشغيل كامل. لا تعتمد اختبارات الصوت/النوافذ على عتاد حقيقي؛ تستخدم fakes، بينما توجد أوضاع فحص يدوية منفصلة للميكروفون والنموذج والواجهة.</p>
+    </section>
+
+    <section class="card" id="workflow">
+      <h2><span class="n">06</span> سير التطوير على GitHub</h2>
+      <div class="flow" aria-label="دورة تطوير ميزة">
+        <div class="step"><b>1. فرع جديد</b><span><span class="ui">feat/...</span> أو <span class="ui">fix/...</span> من <span class="ui">main</span>.</span></div>
+        <span class="arrow">←</span>
+        <div class="step"><b>2. عدّل مصدرًا واحدًا</b><span>غيّر الملف المسؤول فقط ثم أضف/حدّث الاختبار المقابل.</span></div>
+        <span class="arrow">←</span>
+        <div class="step"><b>3. اختبر محليًا</b><span><span class="ui">scripts\test.ps1</span> أو <span class="ui">dotnet test</span>.</span></div>
+        <span class="arrow">←</span>
+        <div class="step"><b>4. وثّق</b><span>حدّث README/الدليل، وأعد توليد الصور إن تغيّرت الواجهة.</span></div>
+        <span class="arrow">←</span>
+        <div class="step"><b>5. Pull Request</b><span>املأ القالب؛ يعمل CI على Windows تلقائيًا.</span></div>
+        <span class="arrow">←</span>
+        <div class="step"><b>6. دمج ثم إصدار</b><span>وسم الإصدار، <span class="ui">scripts\publish.ps1</span>، ورفع الـZIP إلى Releases.</span></div>
+      </div>
+
+      <h3>ما يفعله GitHub Actions تلقائيًا</h3>
+      <p>ملف <code>.github/workflows/ci.yml</code> يعمل على <code>windows-latest</code> عند كل <code>push</code> إلى <code>main</code> وكل <code>pull_request</code>:</p>
+      <ol>
+        <li><strong>Restore</strong> لحزم NuGet.</li>
+        <li><strong>Build</strong> للإصدار <code>Release</code> بلا تحذيرات.</li>
+        <li><strong>Test</strong> لمشروع <code>tests\IronManEnv.Tests</code> مع رفع ملف TRX كأثر (artifact).</li>
+        <li><strong>Publish</strong> نسخة محمولة تجريبية بدون النموذج الكبير، ورفعها كأثر للاختبار.</li>
+      </ol>
+      <p>النموذج الكبير لا يُحفظ في Git؛ ولذلك لا يحاول CI التنزيل من تلقاء نفسه. إصدار المستخدم النهائي (مع النموذج) يُبنى محليًا عبر <code>scripts\publish.ps1</code> بعد توفير <code>ggml-base.bin</code>، أو من مرآة تخزين تختارها لاحقًا.</p>
+
+      <h3>أوامر المطوّر اليومية</h3>
+      <pre><code># على جهاز فيه .NET 8 SDK على PATH
+dotnet restore IRON-Man-Env.sln
+dotnet build IRON-Man-Env.sln -c Release
+dotnet test tests\IronManEnv.Tests\IronManEnv.Tests.csproj -c Release
+dotnet run --project src\IronManEnv\IronManEnv.csproj -c Release
+
+# في مساحة العمل المحضّرة (SDK محلي غير موجود على PATH)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start-from-source.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1 -RemoveExtractedAfterZip</code></pre>
+      <p><code>scripts\common.ps1</code> هو المكان الوحيد الذي يقرر أي SDK ومجلدات كاش تُستخدم. عند وجود <code>..\.tools\dotnet\dotnet.exe</code> يستخدمه وهو يضبط الكاش في <code>..\.tools\iron-man-env\</code>؛ وإلا يستخدم <code>dotnet</code> المثبّت على النظام وكاش المستخدم العادي. لهذا تعمل الأوامر نفسها في بيئتين دون تعديل المشروع.</p>
+    </section>
+
+    <section class="card" id="source-build">
+      <h2><span class="n">07</span> البناء والنشر والملفات المولّدة</h2>
+      <h3>ما يولّده كل أمر؟</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الأمر</th><th>الناتج</th><th>هل يُرفع إلى Git؟</th></tr></thead>
+          <tbody>
+            <tr><td><code>dotnet build</code></td><td><code>bin/</code> و<code>obj/</code> داخل مشروعي المصدر والاختبارات</td><td>لا — مستبعدة في <code>.gitignore</code></td></tr>
+            <tr><td><code>dotnet test</code> / <code>scripts\test.ps1</code></td><td>نتائج الاختبار وملفات البناء المؤقتة</td><td>لا</td></tr>
+            <tr><td><code>scripts\publish.ps1</code></td><td><code>dist/IRON-Man-Env-&lt;version&gt;-win-x64.zip</code> + <code>dist/SHA256SUMS.txt</code> + مجلد staging مؤقت</td><td>لا — تُرفع الحزمة إلى GitHub Releases</td></tr>
+            <tr><td><code>git archive HEAD</code> (أرشيف المصدر)</td><td>أرشيف نظيف للملفات المتعقبة فقط، بلا <code>.git</code> ولا مخلفات بناء</td><td>هو نفسه أرشيف توزيع للمصدر</td></tr>
+            <tr><td><code>python scripts\docs\generate_arabic_screenshots.py</code></td><td><code>docs/screenshots/annotated/*.png</code> من <code>raw/</code></td><td>نعم — لقطات توثيق مقصودة، لا شيفرة</td></tr>
+            <tr><td><code>python scripts\docs\pack_arabic_guide.py</code></td><td><code>docs/IRON-Man-Env-Guide.ar.html</code> (يضم الصور المشروحة)</td><td>نعم — توثيق نهائي جاهز</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>توليد الوثائق</h3>
+      <p>توليد الوثائق يحتاج Python 3 مع Pillow فقط، وليس لتشغيل التطبيق:</p>
+      <pre><code>python scripts\docs\generate_arabic_screenshots.py
+python scripts\docs\pack_arabic_guide.py</code></pre>
+      <p>مصدر الصور في <code>docs/screenshots/raw/</code> هو لقطات التطبيق الحقيقية. السكربت الأول يرسم عليها الأرقام والأسهم إلى <code>annotated/</code>، والثاني يدمج الصور المشروحة داخل قالب <code>scripts/docs/arabic_guide.template.html</code> ويُخرج الدليل العربي المستقل. <strong>لا تُحرَّر النسخة النهائية من HTML يدويًا</strong>؛ عدّل القالب ثم أعد التوليد.</p>
+      <div class="warn"><strong>عن النموذج:</strong> <code>ggml-base.bin</code> غير متعقب في Git. يأتي مع الحزمة المحمولة النهائية، أو ينزّل عند أول زر <span class="ui">Download / prepare local model</span> في النسخة المشغّلة من المصدر. لا ترفع النموذج إلى المستودع؛ إن أردت توزيعه للمستخدمين فضعه كأصل في GitHub Release.</div>
+    </section>
+
+    <section class="card" id="release">
+      <h2><span class="n">08</span> تجهيز المشروع للنشر على GitHub</h2>
+      <div class="two">
+        <div class="mini"><h3>جاهز الآن</h3><p><code>.gitignore</code> شامل، <code>.gitattributes</code> لتوحيد نهايات الأسطر، <code>.editorconfig</code>، CI، Dependabot، قوالب Issues وPR، README، CONTRIBUTING، SECURITY، CHANGELOG، دليل مستخدم عربي، خريطة مطوّرين، واختبارات كاملة.</p></div>
+        <div class="mini"><h3>يجب أن تقرره أنت قبل النشر</h3><p><strong>الترخيص (LICENSE):</strong> لم يُضف ترخيص تلقائيًا لأنه قرار قانوني يخصّك. اختر ترخيصًا (مثل MIT إن أردت السماح الواسع) وأضف <code>LICENSE</code> قبل جعل المستودع عامًا. حدّث أيضًا بيانات المؤلف/الرابط في <code>IronManEnv.csproj</code> إن رغبت.</p></div>
+      </div>
+      <h3>قائمة ما قبل الدفع إلى GitHub</h3>
+      <ul class="checklist">
+        <li>أنشئ مستودعًا فارغًا باسم <code>IRON-Man-Env</code> على GitHub دون إضافة README أو .gitignore تلقائيًا.</li>
+        <li>تحقق من الفرع الرئيسي <code>main</code>، ثم <code>git remote add origin &lt;repo-url&gt;</code> و<code>git push -u origin main</code>.</li>
+        <li>شغّل <code>scripts\test.ps1</code> وتأكد من نجاح الاختبارات قبل الدفع.</li>
+        <li>فعّل <strong>Private vulnerability reporting</strong> من إعدادات الأمان بعد النشر، ليتوافق مع <code>SECURITY.md</code>.</li>
+        <li>أضف <code>LICENSE</code> بعد اختيارك، ثم أضف الوسم <code>v0.1.0</code> وارفع حزمة الإصدار المحمولة إلى Releases.</li>
+        <li>لا ترفع أي شيء من <code>bin/</code> أو <code>obj/</code> أو <code>.tools/</code> أو <code>dist/</code>؛ فهي مستبعدة أصلًا لكن راجع <code>git status</code> قبل الدفع.</li>
+      </ul>
+      <div class="tip"><strong>GitHub Pages (اختياري):</strong> يمكنك لاحقًا نشر مجلد <code>docs/</code> أو جعل <code>docs/IRON-Man-Env-Guide.ar.html</code> صفحة رئيسية عبر GitHub Pages. الدليل مستقل ولا يحتاج خدمة خارجية. لم يُضف سير عمل Pages تلقائيًا حتى لا نفرض إعدادًا لم تختره.</div>
+    </section>
+
+    <section class="card" id="decisions">
+      <h2><span class="n">09</span> قرارات معمارية يجب الحفاظ عليها</h2>
+      <ul>
+        <li><strong>الاستماع عند الطلب فقط:</strong> لا كائن التقاط صوتي في وضع الخمول. أي ميزة جديدة يجب ألا تفتح الميكروفون قبل الاختصار أو <span class="ui">Listen Now</span>.</li>
+        <li><strong>الصوت في الذاكرة:</strong> لا كتابة لملفات صوتية. Whisper.net يعمل محليًا على صورة WAV داخلية، والإنترنت للنموذج فقط وبطلب صريح.</li>
+        <li><strong>عقود Core هي الحدود:</strong> أضف/عدّل العقد في <code>Core/Contracts.cs</code> أو <code>Models.cs</code> أولًا، ثم طبّق في الطبقات. لا تجعل <code>UI</code> تستدعي <code>TriggerService</code> أو <code>WorkspaceRunner</code> مباشرة.</li>
+        <li><strong>الإعدادات قابلة للتخصيص بالكامل:</strong> لا توجد بيئة أو عبارة أو عدد تصفيقات أو تخطيط مفروض مسبقًا. الصور التوثيقية فقط تستخدم بيانات عرض مؤقتة.</li>
+        <li><strong>التحقق قبل الحفظ:</strong> <code>TriggerValidator</code> + <code>HotkeyParser</code> يمنعان التعارض والقيم غير الصالحة. أي حقل جديد يحتاج قاعدة تحقق واختبارًا.</li>
+        <li><strong>ذرّية الحفظ:</strong> <code>SettingsStore</code> يكتب ملفًا مؤقتًا ثم يستبدل الملف الأصلي، ويحتفظ بنسخة من الملف التالف بدل حذفه صامتًا.</li>
+        <li><strong>الواجهة لا تعدّل حالة المتحكم مباشرة:</strong> تعدّل <code>_draft</code> ثم ترسل نسخة عبر <code>SaveSettingsAsync</code>؛ النجاح فقط هو ما يطبق التغيير.</li>
+        <li><strong>الاختبارات لا تلمس جهاز المستخدم:</strong> المحاكاة عبر fake audio/recognizer/window platform. الفحوص الحقيقية اختيارية عبر أوضاع <code>--mic-smoke-test</code> و<code>--ui-smoke-test</code>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>IRON-Man-Env 0.1.0</strong> — دليل هيكل المشروع للمطوّرين. اقرأ أيضًا <a href="README.md">README</a>، <a href="docs/IRON-Man-Env-Guide.ar.html">الدليل العربي للمستخدم</a>، <a href="docs/QA-Report.md">تقرير QA</a>، و<a href="CONTRIBUTING.md">دليل المساهمة</a>.</p>
+  </footer>
+  <a class="backtop" href="#top" aria-label="العودة إلى الأعلى" title="العودة إلى الأعلى">↑</a>
+</body>
+</html>

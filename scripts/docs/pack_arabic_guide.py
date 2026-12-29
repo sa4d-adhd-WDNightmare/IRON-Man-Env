@@ -6,9 +6,9 @@ import re
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = ROOT / "tools" / "arabic_guide.template.html"
-SHOTS = ROOT / "docs" / "screenshots" / "ar"
+ROOT = Path(__file__).resolve().parents[2]
+TEMPLATE = ROOT / "scripts" / "docs" / "arabic_guide.template.html"
+SHOTS = ROOT / "docs" / "screenshots" / "annotated"
 OUTPUT = ROOT / "docs" / "IRON-Man-Env-Guide.ar.html"
 
 IMAGES = {

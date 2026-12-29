@@ -227,6 +227,7 @@
       </ol>
       <div class="side-links">
         <a href="../README.md">English README</a>
+        <a href="../dev-explanation.html">دليل المطوّرين — هيكل المشروع</a>
         <a href="QA-Report.md">تقرير ضمان الجودة (QA)</a>
         <small>كل الصور من إصدار الاختبار. البيانات المعروضة فيها تجريبية ومؤقتة، ولا توجد بيئات محفوظة مسبقًا في التطبيق.</small>
       </div>
@@ -812,8 +813,8 @@ dotnet run --project src\IronManEnv\IronManEnv.csproj -c Release</code></pre>
         <p>أول تشغيل من المصدر لا يحمل النموذج تلقائيًا. افتح <span class="ui">Settings</span> واضغط <span class="ui">Download / prepare local model</span>؛ سيُنزَّل نموذج <code>ggml-base.bin</code> مرة واحدة إلى <code>%LOCALAPPDATA%\IRON-Man-Env\models\ggml-base.bin</code>. هذه هي عملية الشبكة الوحيدة في التطبيق، وتحتاج إنترنت وقت التنزيل فقط.</p>
         <h4>اختصار مساحة العمل المحضّرة</h4>
         <p>في مساحة العمل هذه لا يكون SDK على <code>PATH</code> الخاص بالنظام. من جذر المشروع استخدم:</p>
-        <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-from-source.ps1</code></pre>
-        <p>يستخدم السكربت <code>..\.tools\dotnet\dotnet.exe</code> إن وُجد، وإلا <code>dotnet</code> المثبّت على النظام. عند استخدام SDK المحلي يحفظ سجلات بيانات التشغيل من المصدر في <code>.tools\source-run-data</code> وبقية حالة البناء في <code>.tools\</code>.</p>
+        <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start-from-source.ps1</code></pre>
+        <p>يستخدم السكربت <code>..\.tools\dotnet\dotnet.exe</code> إن وُجد، وإلا <code>dotnet</code> المثبّت على النظام. عند استخدام SDK المحلي يجعل مجلد <code>..\.tools\iron-man-env\</code> (خارج المشروع) مجلد بيانات التطبيق والكاش، ولذلك يجد النموذج المحلي المحفوظ هناك جاهزًا ولا يحتاج تنزيلًا إضافيًا.</p>
 
         <h3>البناء والاختبار والنشر</h3>
         <pre><code>dotnet restore IRON-Man-Env.sln
@@ -825,26 +826,35 @@ dotnet publish src\IronManEnv\IronManEnv.csproj -c Release -r win-x64 --self-con
         <p>لإعادة إنتاج الحزمة المحمولة كما أُرسلت: ضع <code>ggml-base.bin</code> في <code>dist\IRON-Man-Env-win-x64\models\</code> بعد النشر. رابط النموذج المستخدم:</p>
         <pre><code>https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin</code></pre>
         <p>لتشغيل مجموعة الاختبارات كاملة في مساحة العمل هذه عبر Windows PowerShell:</p>
-        <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-core.ps1 -Filter "FullyQualifiedName~IronManEnv.Tests."</code></pre>
-        <p>للتفاصيل الكاملة عن المخاطر والاختبارات السابقة راجع <a href="QA-Report.md">تقرير ضمان الجودة</a>.</p>
+        <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1</code></pre>
+        <p>ولإعادة بناء الحزمة المحمولة (مع النموذج الموجود في ذاكرة العمل الخارجية) وضغطها:</p>
+        <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish.ps1</code></pre>
+        <p>للتفاصيل الكاملة عن المخاطر والاختبارات السابقة راجع <a href="QA-Report.md">تقرير ضمان الجودة</a>، ولشرح هيكل المشروع والمعمارية راجع <a href="../dev-explanation.html">دليل المطوّرين</a>.</p>
 
         <h3>هيكل المشروع</h3>
         <pre><code>IRON-Man-Env/
-  IRON-Man-Env.sln
-  README.md
-  docs/                       هذا الدليل + تقرير QA + الصور واللقطات المشروحة
+  .github/                     وصفات GitHub Actions والقوالب
+  docs/                        الدليل العربي + دليل المطوّر + تقرير QA
+    screenshots/raw/           لقطات الواجهة الأصلية
+    screenshots/annotated/     لقطات مشروحة مولّدة بالأسهم
+  scripts/                     سكربتات الاختبار والنشر والبدء من المصدر
+    docs/                      مولّد اللقطات وتجميع الدليل العربي
   src/IronManEnv/
     Program.cs                 نقطة البدء، نسخة واحدة، سجل الأخطاء، أوضاع الفحص
-    App/                       AppController، HotkeyManager، أدوات الفحص
+    Runtime/                   AppController، HotkeyManager، أدوات الفحص
     Core/                      النماذج، مطابقة العبارات، التحقق، حسابات التخطيط
     Audio/                     NAudio، كاشف التصفيق، VAD، Whisper، TriggerService
     Workspace/                 الشاشات، اقتباس الأوامر، التشغيل، اكتشاف النوافذ ووضعها
     Persistence/               تخزين JSON محلي ذرّي
     UI/                        نوافذ WinForms ومحرر Layout
-  tests/IronManEnv.Tests/      اختبارات xUnit
-  tools/                       أدوات .NET وبدء التشغيل وتوليد لقطات الدليل
-  scripts/                     سكربتات تشغيل الاختبارات
-  dist/IRON-Man-Env-win-x64/   النسخة المحمولة الجاهزة (مع النموذج)</code></pre>
+  tests/IronManEnv.Tests/      اختبارات xUnit بنفس تقسيم الوحدات
+  dev-explanation.html         خريطة المشروع للمطوّرين
+  IRON-Man-Env.sln             ملف الحل الرئيسي
+  README.md                    الدليل الإنجليزي
+  CONTRIBUTING.md              قواعد المساهمة
+  CHANGELOG.md                 سجل الإصدارات
+  SECURITY.md                  سياسة الإبلاغ عن الثغرات</code></pre>
+        <p>مجلدات <code>bin/</code> و<code>obj/</code> و<code>.tools/</code> و<code>dist/</code> مولّدة ومستبعدة من Git؛ لا توجد نسخ مصدر مكررة داخل الحزمة المحمولة. التفاصيل الكاملة في <a href="../dev-explanation.html">دليل المطوّرين</a>.</p>
 
         <details class="faq">
           <summary>أوضاع الفحص المدمجة في الملف التنفيذي</summary>

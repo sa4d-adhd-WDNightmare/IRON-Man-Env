@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest an improvement or new customisation for IRON-Man-Env.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe your workflow and why the current version is not enough.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What would you like to be able to configure or do?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Voice recognition
+        - Clap trigger
+        - Hotkey or tray
+        - Environment or actions
+        - Layout / displays
+        - Settings or persistence
+        - Documentation or developer experience
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Any workaround or different design you thought about.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I understand the feature must keep the microphone off while idle, process speech locally, and not save audio by default.
+          required: true
+

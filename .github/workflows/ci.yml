@@ -1,0 +1,70 @@
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore
+        run: dotnet restore IRON-Man-Env.sln
+
+      - name: Build
+        run: dotnet build IRON-Man-Env.sln --configuration Release --no-restore
+
+      - name: Test
+        run: >-
+          dotnet test tests\IronManEnv.Tests\IronManEnv.Tests.csproj
+          --configuration Release --no-build --no-restore
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory artifacts\test-results
+
+      - name: Publish portable app (without the large model)
+        if: success()
+        run: >-
+          dotnet publish src\IronManEnv\IronManEnv.csproj
+          --configuration Release --runtime win-x64 --self-contained true
+          --output artifacts\publish
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: artifacts/test-results
+          if-no-files-found: ignore
+
+      - name: Upload portable app artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IRON-Man-Env-win-x64-no-model
+          path: artifacts/publish
+          if-no-files-found: error
