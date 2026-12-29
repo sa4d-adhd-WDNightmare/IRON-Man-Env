@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>دليل IRON-Man-Env العربي المصوّر — الإصدار 0.1.0</title>
+  <style>
+    :root{
+      --navy:#0b1f3a; --navy-2:#132c50; --navy-3:#1c3b65;
+      --gold:#ffb703; --gold-2:#ffd166; --gold-soft:#fff4d6;
+      --ink:#17263a; --muted:#56677c; --soft:#f3f6fa; --paper:#edf2f8;
+      --line:#d7e0eb; --white:#fff; --teal:#0d766e; --teal-soft:#e5f6f3;
+      --red:#b42318; --red-soft:#fff1ef; --blue:#0b5cad; --blue-soft:#eaf4ff;
+      --radius:20px; --shadow:0 12px 38px rgba(11,31,58,.08);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:22px}
+    body{
+      margin:0;background:var(--paper);color:var(--ink);
+      font-family:"Segoe UI","Tahoma","Noto Sans Arabic","Arial",sans-serif;
+      font-size:16.5px;line-height:1.9;-webkit-font-smoothing:antialiased;
+    }
+    a{color:var(--blue);text-decoration:none}
+    a:hover{text-decoration:underline}
+    p{margin:.55em 0 1em}
+    strong{color:var(--navy)}
+    .progress{position:fixed;top:0;right:0;left:0;height:4px;background:transparent;z-index:80;direction:rtl}
+    .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff8f00);box-shadow:0 0 12px rgba(255,183,3,.65)}
+    .skip{position:absolute;right:-9999px;top:8px;background:var(--gold);color:var(--navy);padding:8px 16px;border-radius:10px;z-index:200;font-weight:700}
+    .skip:focus{right:16px}
+    .hero{
+      position:relative;overflow:hidden;color:#fff;padding:58px 22px 62px;
+      background:
+        radial-gradient(900px 420px at 10% -10%,rgba(255,183,3,.22),transparent 65%),
+        radial-gradient(750px 430px at 95% 0%,rgba(56,189,248,.15),transparent 65%),
+        linear-gradient(135deg,#08182e 0%,#0b2140 58%,#123056 100%);
+    }
+    .hero::after{
+      content:"";position:absolute;inset:0;pointer-events:none;opacity:.2;
+      background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);
+      background-size:44px 44px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 90%);
+    }
+    .hero-inner{position:relative;z-index:1;max-width:1456px;margin:0 auto}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--gold-2);font-weight:700;letter-spacing:.2px;border:1px solid rgba(255,209,102,.32);background:rgba(255,209,102,.08);border-radius:999px;padding:5px 15px;font-size:.9rem}
+    .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+    .hero h1{font-size:clamp(2.25rem,5vw,4.5rem);line-height:1.2;margin:20px 0 6px;font-weight:800;letter-spacing:-.5px}
+    .hero h1 .brand{direction:ltr;unicode-bidi:isolate;display:inline-block}
+    .hero .tagline{font-size:clamp(1.25rem,2.5vw,1.9rem);font-weight:600;color:#fff;margin:0 0 12px;line-height:1.6}
+    .hero .lead{max-width:910px;color:#d6e3f3;font-size:1.08rem;margin:0 0 24px}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0 26px}
+    .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:10px 20px;font-weight:800;border:1px solid transparent;transition:transform .15s ease,box-shadow .15s ease}
+    .btn:hover{text-decoration:none;transform:translateY(-2px)}
+    .btn-primary{background:var(--gold);color:#1b2433;box-shadow:0 8px 24px rgba(255,183,3,.28)}
+    .btn-ghost{color:#fff;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.06)}
+    .btn-ghost:hover{background:rgba(255,255,255,.12)}
+    .pill-row{display:flex;flex-wrap:wrap;gap:10px}
+    .pill{border:1px solid rgba(255,255,255,.17);background:rgba(255,255,255,.075);border-radius:999px;padding:5px 14px;color:#dce8f7;font-size:.89rem}
+    .pill b{color:var(--gold-2)}
+    .layout{max-width:1500px;margin:28px auto 70px;padding:0 22px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:26px;align-items:start}
+    .sidebar{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px 12px 14px;box-shadow:var(--shadow);scrollbar-width:thin}
+    .sidebar h2{font-size:.84rem;color:var(--muted);margin:2px 10px 9px;font-weight:700;letter-spacing:.3px}
+    .toc{list-style:none;margin:0;padding:0}
+    .toc a{display:flex;align-items:flex-start;gap:8px;color:#33465d;padding:6px 9px;border-radius:10px;font-size:.92rem;line-height:1.55;border:1px solid transparent}
+    .toc a:hover{background:var(--soft);text-decoration:none}
+    .toc a.active{background:var(--gold-soft);color:var(--navy);font-weight:700;border-color:#f5db9a}
+    .toc .n{flex:0 0 22px;height:22px;margin-top:1px;border-radius:7px;display:grid;place-items:center;background:var(--soft);color:var(--muted);font-size:.72rem;font-family:"Segoe UI",Arial,sans-serif;direction:ltr}
+    .toc a.active .n{background:var(--gold);color:var(--navy)}
+    .side-links{border-top:1px dashed var(--line);margin-top:13px;padding:12px 9px 2px;display:grid;gap:5px;font-size:.86rem}
+    .side-links small{color:var(--muted);font-size:.78rem;line-height:1.7;display:block;margin-top:5px}
+    main{min-width:0}
+    .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px 32px 32px;margin-bottom:24px;box-shadow:var(--shadow);scroll-margin-top:22px}
+    .section-head{display:flex;align-items:flex-start;gap:15px;margin:0 0 15px}
+    .section-num{flex:0 0 auto;display:inline-grid;place-items:center;min-width:48px;height:48px;border-radius:15px;background:var(--navy);color:var(--gold);font-weight:800;font-family:"Segoe UI",Arial,sans-serif;direction:ltr;box-shadow:0 8px 16px rgba(11,31,58,.16);font-size:1.12rem}
+    h2{font-size:clamp(1.45rem,2.5vw,1.95rem);line-height:1.42;color:var(--navy);margin:0 0 4px;font-weight:800}
+    .sub{color:var(--muted);margin:0;font-size:.96rem}
+    h3{color:var(--navy);font-size:1.17rem;margin:26px 0 7px;line-height:1.55}
+    h4{color:var(--navy);font-size:1rem;margin:16px 0 4px}
+    ul,ol{padding-inline-start:1.45em;margin:.45em 0 1em}
+    li{margin:.32em 0}
+    .ui{direction:ltr;unicode-bidi:isolate;font-weight:650;color:#12395f;white-space:nowrap}
+    code{direction:ltr;unicode-bidi:embed;unicode-bidi:isolate;font-family:"Cascadia Mono","Consolas","Courier New",monospace;font-size:.9em;background:#edf2f8;color:#0b3c68;border-radius:6px;padding:.13em .42em;white-space:nowrap}
+    pre{direction:ltr;text-align:left;background:#0a1b32;color:#e7eef8;border:1px solid #233d60;border-inline-start:4px solid var(--gold);border-radius:13px;padding:15px 18px;overflow:auto;line-height:1.65;font-family:"Cascadia Mono","Consolas","Courier New",monospace;font-size:.9rem;margin:12px 0 16px;white-space:pre-wrap;word-break:break-word}
+    pre code{background:transparent;color:inherit;padding:0;white-space:inherit}
+    kbd{direction:ltr;unicode-bidi:isolate;display:inline-block;background:#fff;color:var(--navy);border:1px solid #b9c9da;border-bottom:3px solid #9eb1c6;border-radius:6px;padding:0 7px;font-family:"Cascadia Mono","Consolas",monospace;font-weight:700;font-size:.86em;box-shadow:0 1px 0 rgba(11,31,58,.08);white-space:nowrap}
+    .note,.tip,.warn,.danger{padding:13px 17px;border-radius:14px;margin:16px 0;border-inline-start:5px solid;font-size:.96rem;line-height:1.85}
+    .note{background:var(--blue-soft);border-color:#2780cf}
+    .tip{background:var(--teal-soft);border-color:#12a594}
+    .warn{background:var(--gold-soft);border-color:#e9a300}
+    .danger{background:var(--red-soft);border-color:#d04437}
+    .note p:last-child,.tip p:last-child,.warn p:last-child,.danger p:last-child{margin-bottom:0}
+    .note .ico,.tip .ico,.warn .ico,.danger .ico{font-weight:800;margin-inline-end:5px}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:14px 0 16px}
+    .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0 16px}
+    .mini{border:1px solid var(--line);border-radius:15px;padding:14px 16px;background:#fbfcfe;line-height:1.8}
+    .mini h3,.mini h4{margin:0 0 4px;font-size:1rem;color:var(--navy)}
+    .mini p{margin:0;font-size:.92rem;color:var(--muted)}
+    .mini .big{display:block;font-size:1.7rem;font-weight:800;color:var(--navy);line-height:1.35;direction:ltr;text-align:right;font-family:"Segoe UI",Arial,sans-serif}
+    .table-wrap{overflow-x:auto;margin:16px 0 20px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    table{width:100%;border-collapse:collapse;min-width:650px;text-align:right}
+    th{background:var(--navy);color:#fff;padding:11px 14px;font-size:.9rem;font-weight:700;border-inline-start:1px solid rgba(255,255,255,.09)}
+    th:first-child{border-inline-start:0}
+    td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top;font-size:.93rem;line-height:1.75}
+    tbody tr:nth-child(even) td{background:#f8fafc}
+    td:first-child{font-weight:650;color:var(--navy)}
+    figure.shot{margin:22px 0 10px;padding:10px;background:#eef3f8;border:1px solid var(--line);border-radius:19px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+    figure.shot img{display:block;width:100%;height:auto;border-radius:12px;cursor:zoom-in;background:#f6f8fb}
+    figure.shot img:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+    figure.shot figcaption{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.87rem;padding:9px 6px 2px;line-height:1.65}
+    figure.shot figcaption::before{content:"⌕";color:var(--navy);font-size:1.05rem}
+    .legend{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+    .legend li{display:flex;gap:11px;align-items:flex-start;margin:0;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:#fcfdff;line-height:1.75}
+    .legend .num{flex:0 0 31px;height:31px;display:grid;place-items:center;border-radius:50%;background:var(--gold);border:2px solid var(--navy);font-family:"Segoe UI",Arial,sans-serif;font-weight:800;color:var(--navy);box-shadow:0 2px 0 rgba(11,31,58,.12);direction:ltr}
+    .legend .lt{display:block;font-weight:750;color:var(--navy);line-height:1.6}
+    .legend .ld{display:block;font-size:.91rem;color:var(--muted);line-height:1.75;margin-top:1px}
+    .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:18px 0 20px}
+    .step{flex:1 1 145px;min-width:138px;background:#fbfcfe;border:1px solid var(--line);border-radius:15px;padding:12px 13px;position:relative}
+    .step .sn{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:var(--navy);color:var(--gold);font-weight:800;font-family:"Segoe UI",Arial,sans-serif;font-size:.82rem;direction:ltr;margin-bottom:5px}
+    .step b{display:block;color:var(--navy);font-size:.93rem;line-height:1.55}
+    .step span{display:block;color:var(--muted);font-size:.82rem;line-height:1.65;margin-top:3px}
+    .flow .arrow{display:grid;place-items:center;color:#e69b00;font-size:1.55rem;font-weight:900;min-width:18px;user-select:none}
+    details.faq{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fbfcfe;overflow:hidden}
+    details.faq summary{cursor:pointer;list-style:none;padding:13px 17px;font-weight:750;color:var(--navy);display:flex;gap:10px;align-items:flex-start;line-height:1.65}
+    details.faq summary::-webkit-details-marker{display:none}
+    details.faq summary::before{content:"+";flex:0 0 24px;height:24px;display:grid;place-items:center;background:var(--gold-soft);border:1px solid #efd183;border-radius:7px;color:#7a5900;font-weight:800;font-family:"Segoe UI",Arial,sans-serif;line-height:1}
+    details.faq[open] summary::before{content:"−";background:var(--gold);border-color:var(--navy);color:var(--navy)}
+    details.faq[open] summary{border-bottom:1px solid var(--line);background:#fffaf0}
+    details.faq .body{padding:2px 18px 10px}
+    .badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 10px;font-size:.82rem;font-weight:700;line-height:1.7;white-space:nowrap}
+    .badge.good{background:var(--teal-soft);color:var(--teal);border:1px solid #a6ddd5}
+    .badge.warn{background:var(--gold-soft);color:#805a00;border:1px solid #efd183}
+    .badge.navy{background:#eaf0f8;color:var(--navy);border:1px solid #c9d7e8}
+    .small{font-size:.88rem;color:var(--muted)}
+    .lead-in{font-size:1.03rem;color:#293c54}
+    .path{direction:ltr;unicode-bidi:embed;display:inline-block;font-family:"Cascadia Mono","Consolas",monospace;font-size:.9em;background:#edf2f8;border-radius:6px;padding:1px 6px;color:#12395f}
+    .divider{height:1px;background:var(--line);margin:24px 0}
+    .back-top{position:fixed;inset-inline-start:24px;bottom:24px;z-index:70;width:46px;height:46px;border-radius:50%;background:var(--navy);color:var(--gold);border:2px solid var(--gold);display:grid;place-items:center;font-size:1.4rem;font-weight:900;box-shadow:0 8px 24px rgba(11,31,58,.25)}
+    .back-top:hover{text-decoration:none;transform:translateY(-2px)}
+    dialog#lightbox{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh;outline:none}
+    dialog#lightbox::backdrop{background:rgba(3,11,24,.88);backdrop-filter:blur(4px)}
+    .lightbox-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+    #lightboxImg{display:block;max-width:95vw;max-height:88vh;width:auto;height:auto;border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.55);background:#f6f8fb}
+    #lightboxClose{position:absolute;top:-13px;inset-inline-start:-13px;width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);background:var(--navy);color:#fff;font-size:1.35rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+    footer.page-foot{max-width:1200px;margin:0 auto 44px;text-align:center;color:var(--muted);font-size:.88rem;padding:0 22px;line-height:1.9}
+    footer.page-foot strong{color:var(--navy)}
+    @media (max-width:1020px){
+      .layout{grid-template-columns:1fr;margin-top:20px;gap:18px}
+      .sidebar{position:static;max-height:none;padding:15px 13px}
+      .sidebar h2{margin-bottom:8px}
+      .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:3px 8px}
+      .side-links{border-top:0;border-top:1px dashed var(--line)}
+    }
+    @media (max-width:680px){
+      body{font-size:15.5px}
+      .hero{padding:38px 18px 42px}
+      .hero-actions{gap:8px}
+      .layout{padding:0 12px;margin-bottom:48px}
+      .card{padding:22px 17px 24px;border-radius:17px}
+      .section-head{gap:10px}
+      .section-num{min-width:40px;height:40px;border-radius:12px;font-size:.98rem}
+      .legend{grid-template-columns:1fr}
+      .legend li{padding:10px}
+      .flow .arrow{display:none}
+      .step{flex-basis:calc(50% - 5px);min-width:0}
+      .back-top{inset-inline-start:12px;bottom:12px;width:40px;height:40px}
+    }
+    @media print{
+      body{background:#fff;font-size:11pt}
+      .progress,.skip,.sidebar,.hero-actions,.back-top,dialog{display:none!important}
+      .hero{background:#fff!important;color:#000;padding:0 0 14px;border-bottom:3px solid #000}
+      .hero::after{display:none}
+      .hero h1,.hero .tagline,.hero .lead,.hero .pill{color:#000!important}
+      .hero .eyebrow{border-color:#999;color:#333;background:#fff}
+      .pill{border-color:#bbb;background:#fff}
+      .layout{display:block;padding:0;margin:0}
+      .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid;margin-bottom:12px;padding:14px 18px}
+      figure.shot{break-inside:avoid}
+      a{color:#000;text-decoration:underline}
+      details.faq{break-inside:avoid}
+      details.faq .body{display:block}
+    }
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+  </style>
+</head>
+<body id="top">
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <a class="skip" href="#main">تجاوز إلى المحتوى</a>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">دليل المستخدم المصوّر • الإصدار 0.1.0</div>
+      <h1><span class="brand">IRON-Man-Env</span></h1>
+      <p class="tagline">حوّل صوتك أو تصفيقك إلى بيئة عمل جاهزة.</p>
+      <p class="lead">أداة Windows خاصة تبدأ العمل فقط عند الاختصار: تقول عبارة ربطتها ببيئة، أو تصفّق عددًا اخترته، فتُفتح برامجك وتُرتب نوافذها على شاشاتك بالتصميم الذي وضعته أنت. كل شيء محلي، والميكروفون لا يعمل إلا أثناء جلسة الاستماع القصيرة.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#install">ابدأ من هنا</a>
+        <a class="btn btn-ghost" href="#overview">شاهد شرح الواجهة</a>
+        <a class="btn btn-ghost" href="#troubleshooting">حل المشكلات</a>
+      </div>
+      <div class="pill-row" aria-label="ملخص سريع">
+        <span class="pill"><b>4</b> شاشات مكتشفة</span>
+        <span class="pill"><b>محلي 100%</b> للكلام</span>
+        <span class="pill"><b>0.1.0</b> إصدار MVP</span>
+        <span class="pill"><b>625</b> اختبارًا ناجحًا</span>
+        <span class="pill">لا استماع دائم</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="فهرس الدليل">
+      <h2>محتويات الدليل</h2>
+      <ol class="toc" id="toc">
+        <li><a href="#install"><span class="n">01</span><span>التثبيت والتشغيل</span></a></li>
+        <li><a href="#overview"><span class="n">02</span><span>جولة في الواجهة</span></a></li>
+        <li><a href="#environment"><span class="n">03</span><span>إنشاء بيئة</span></a></li>
+        <li><a href="#actions"><span class="n">04</span><span>الإجراءات والأوامر</span></a></li>
+        <li><a href="#layout"><span class="n">05</span><span>تصميم الشاشات</span></a></li>
+        <li><a href="#quick"><span class="n">06</span><span>الأوامر السريعة</span></a></li>
+        <li><a href="#settings"><span class="n">07</span><span>الإعدادات</span></a></li>
+        <li><a href="#daily"><span class="n">08</span><span>الاستخدام اليومي</span></a></li>
+        <li><a href="#privacy"><span class="n">09</span><span>الخصوصية والأمان</span></a></li>
+        <li><a href="#data"><span class="n">10</span><span>البيانات والنسخ الاحتياطي</span></a></li>
+        <li><a href="#troubleshooting"><span class="n">11</span><span>استكشاف الأخطاء</span></a></li>
+        <li><a href="#verification"><span class="n">12</span><span>التحقق والحدود</span></a></li>
+        <li><a href="#development"><span class="n">13</span><span>التطوير من المصدر</span></a></li>
+      </ol>
+      <div class="side-links">
+        <a href="../README.md">English README</a>
+        <a href="QA-Report.md">تقرير ضمان الجودة (QA)</a>
+        <small>كل الصور من إصدار الاختبار. البيانات المعروضة فيها تجريبية ومؤقتة، ولا توجد بيئات محفوظة مسبقًا في التطبيق.</small>
+      </div>
+    </aside>
+
+    <main id="main">
+      <!-- ============================================================ 01 -->
+      <section class="card" id="install">
+        <div class="section-head">
+          <span class="section-num">01</span>
+          <div>
+            <h2>التثبيت والتشغيل خطوة بخطوة</h2>
+            <p class="sub">من ملف ZIP إلى أول جلسة استماع — دون تثبيت برامج إضافية.</p>
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div class="mini"><h3>المتطلبات</h3><p>Windows 10 أو 11 بنسخة x64، وميكروفون يعمل، وسماح Windows لتطبيقات سطح المكتب باستخدامه.</p></div>
+          <div class="mini"><h3>لا يحتاج تثبيتًا</h3><p>الحزمة المحمولة تحمل .NET 8 runtime ونموذج Whisper المحلي. لا Python ولا قاعدة بيانات ولا إنترنت لأوامرك.</p></div>
+          <div class="mini"><h3>الخصوصية أولًا</h3><p>لا يفتح التطبيق الميكروفون عند التشغيل. يفتحه فقط بعد الاختصار أو زر <span class="ui">Listen Now</span>.</p></div>
+        </div>
+
+        <h3>الخطوة 1 — فُكّ ضغط الحزمة كاملة</h3>
+        <p>استخرج <code>IRON-Man-Env-0.1.0-win-x64.zip</code> إلى مجلد عادي. أبقِ كل الملفات معًا، وخصوصًا:</p>
+        <ul>
+          <li><code>IRON-Man-Env.exe</code> — الملف الذي تشغّله.</li>
+          <li><code>runtimes\</code> ومكتبات التشغيل الأخرى — يجب ألا تُحذف أو تُنقل منفصلة.</li>
+          <li><code>models\ggml-base.bin</code> — نموذج التعرف على الكلام المحلي المضمّن (نحو 148 ميجابايت).</li>
+        </ul>
+        <div class="warn"><span class="ico">تنبيه:</span> لا تشغّل الملف من نافذة معاينة ZIP. فُكّ الضغط أولًا. إن ظهر تحذير SmartScreen لأنك حمّلت الملف من الإنترنت، فتابع فقط إذا كنت تثق بمصدر الحزمة.</div>
+
+        <h3>الخطوة 2 — اسمح للميكروفون</h3>
+        <p>افتح <strong>إعدادات Windows ← الخصوصية والأمان ← الميكروفون</strong>، وفعّل الوصول إلى الميكروفون ثم اسمح لتطبيقات سطح المكتب باستخدامه. إن ظهر طلب إذن عند أول استخدام، اختر السماح.</p>
+
+        <h3>الخطوة 3 — شغّل التطبيق</h3>
+        <p>انقر نقرًا مزدوجًا على <code>IRON-Man-Env.exe</code> داخل المجلد المستخرج:</p>
+        <pre><code>IRON-Man-Env-win-x64\IRON-Man-Env.exe</code></pre>
+        <p>تظهر النافذة أولًا على تبويب <span class="ui">Settings</span>، ويظهر رمز التطبيق قرب الساعة في منطقة الإشعارات (system tray). عند أول تشغيل يجب أن ترى في الشريط العلوي:</p>
+        <div class="grid3">
+          <div class="mini"><span class="badge navy">Idle — mic off</span><p>التطبيق خامل والميكروفون مغلق.</p></div>
+          <div class="mini"><span class="badge navy">Displays: 4</span><p>عدد الشاشات التي اكتشفها Windows فعليًا.</p></div>
+          <div class="mini"><span class="badge good">Speech model: ready</span><p>النموذج الصوتي المحلي جاهز في النسخة المحمولة.</p></div>
+        </div>
+        <div class="tip"><span class="ico">نصيحة:</span> إن كان الاختصار <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd> مستخدمًا في برنامج آخر، ستظهر رسالة بدء. اختر اختصارًا آخر من تبويب <span class="ui">Settings</span> ثم اضغط <span class="ui">Save</span>.</div>
+
+        <h3>الخطوة 4 — اعرف زر الإغلاق وطريقة الخروج</h3>
+        <ul>
+          <li>زر <strong>X</strong> في النافذة <strong>يخفي التطبيق في منطقة الإشعارات فقط</strong>؛ التطبيق يبقى جاهزًا للاختصار.</li>
+          <li>لإعادة فتح النافذة: انقر رمز التطبيق قرب الساعة ثم اختر <span class="ui">Open</span>.</li>
+          <li>لإنهاء التطبيق كليًا: انقر رمز الاختصار بزر الفأرة الأيمن ثم اختر <span class="ui">Exit</span>.</li>
+          <li>لا يضيف التطبيق نفسه إلى بدء تشغيل Windows تلقائيًا. شغّله يدويًا عند الحاجة.</li>
+        </ul>
+        <div class="note"><span class="ico">معلومة:</span> إن ظهر <span class="ui">Speech model: not ready</span> في نسخة شغّلتها من الكود المصدري، فهذا طبيعي؛ انتقل إلى تبويب <span class="ui">Settings</span> واضغط <span class="ui">Download / prepare local model</span>. التفاصيل في <a href="#development">قسم التطوير</a>.</div>
+      </section>
+
+      <!-- ============================================================ 02 -->
+      <section class="card" id="overview">
+        <div class="section-head">
+          <span class="section-num">02</span>
+          <div>
+            <h2>جولة في الواجهة الرئيسية</h2>
+            <p class="sub">الأرقام الذهبية والأسهم على الصورة تقابل الشرح المرقّم تحتها مباشرة.</p>
+          </div>
+        </div>
+        <p>هذه صفحة <span class="ui">Environments</span> كما ستراها بعد إضافة أول بيئة. الأرقام على الصورة ثابتة، والأسهم تشير إلى العنصر المقصود. تذكّر أن بيانات <span class="ui">Bug Bounty</span> هنا للعرض فقط.</p>
+
+        <figure class="shot">
+          <img src="{{IMG_01}}" alt="لقطة شاشة لواجهة IRON-Man-Env مع أرقام وأسهم تشرح الشريط العلوي والتبويبات وقائمة البيئات وأزرار الحفظ" width="1518" height="1072">
+          <figcaption>اضغط على الصورة لتكبيرها. الأرقام من 1 إلى 11 مشروحة أدناه.</figcaption>
+        </figure>
+
+        <ol class="legend">
+          <li><span class="num">1</span><div><span class="lt">مؤشر حالة الجلسة</span><span class="ld">يعرض <span class="ui">Idle — mic off</span> عندما يكون الميكروفون مغلقًا، و<span class="ui">Listening</span> أثناء الاستماع، و<span class="ui">Recognizing…</span> أثناء تحويل الكلام إلى نص محليًا.</span></div></li>
+          <li><span class="num">2</span><div><span class="lt">عدد الشاشات المكتشفة</span><span class="ld">مثل <span class="ui">Displays: 4</span>. يُحدَّث عند بدء التشغيل أو عند الضغط على <span class="ui">Refresh displays</span>. إن أظهر 0 فغالبًا لا يستطيع Windows قراءة إعداد العرض.</span></div></li>
+          <li><span class="num">3</span><div><span class="lt">الاختصار العام الحالي</span><span class="ld">يعرض الاختصار المطبَّق فعلًا بعد آخر حفظ، وليس القيمة المكتوبة في الحقل قبل الحفظ.</span></div></li>
+          <li><span class="num">4</span><div><span class="lt">حالة النموذج الصوتي</span><span class="ld"><span class="ui">Speech model: ready</span> تعني أن نموذج Whisper المحلي موجود وجاهز. إذا كان <span class="ui">not ready</span> يمكن أن تعمل أوامر التصفيق فقط، أما الصوت فيحتاج النموذج.</span></div></li>
+          <li><span class="num">5</span><div><span class="lt">التبويبات الرئيسية</span><span class="ld"><span class="ui">Environments</span> للبيئات، <span class="ui">Quick Targets</span> لفتح برنامج واحد بالصوت، <span class="ui">Settings</span> للاختصار والصوت والتصفيق والنموذج.</span></div></li>
+          <li><span class="num">6</span><div><span class="lt">تبويبات البيئة الداخلية</span><span class="ld"><span class="ui">Environment</span> للاسم والعبارات والتصفيقات، <span class="ui">Actions</span> للبرامج والأوامر، <span class="ui">Layout</span> لتصميم الشاشات.</span></div></li>
+          <li><span class="num">7</span><div><span class="lt">قائمة البيئات</span><span class="ld">كل بيئة أنشأتها تظهر هنا. انقر بيئة لتحريرها. لا توجد قائمة جاهزة عند أول تشغيل.</span></div></li>
+          <li><span class="num">8</span><div><span class="lt">إدارة البيئات</span><span class="ld"><span class="ui">Add</span> لإضافة بيئة جديدة، <span class="ui">Duplicate</span> لنسخ المحددة، <span class="ui">Delete</span> لحذف المحددة.</span></div></li>
+          <li><span class="num">9</span><div><span class="lt">شريط الحالة</span><span class="ld">رسالة قصيرة عن آخر عملية: جاهز، تغييرات غير محفوظة، جارٍ الحفظ، أو نتيجة الحفظ. الأخطاء التفصيلية تظهر في لوحة حمراء فوق الجزء السفلي.</span></div></li>
+          <li><span class="num">10</span><div><span class="lt">Discard changes</span><span class="ld">يتجاهل تعديلاتك غير المحفوظة منذ آخر حفظ ويعيد تحميل الإعدادات المطبَّقة. لا يحذف البيئات المحفوظة.</span></div></li>
+          <li><span class="num">11</span><div><span class="lt">Save</span><span class="ld">يتحقق من كل الإعدادات ثم يحفظها محليًا ويطبّقها فورًا. كثير من التغييرات لا تصبح فعالة إلا بعد نجاح الحفظ.</span></div></li>
+        </ol>
+      </section>
+
+      <!-- ============================================================ 03 -->
+      <section class="card" id="environment">
+        <div class="section-head">
+          <span class="section-num">03</span>
+          <div>
+            <h2>إنشاء بيئة وتخصيص طريقة تشغيلها</h2>
+            <p class="sub">الاسم، العبارات الصوتية، عدد التصفيقات، وسلوك الشاشات المفقودة — كلها لك.</p>
+          </div>
+        </div>
+        <p>لإنشاء أول بيئة: اضغط <span class="ui">Add</span> تحت قائمة البيئات، ثم املأ تبويب <span class="ui">Environment</span>. الصورة التالية تركز على الحقول الخمسة الأساسية:</p>
+
+        <figure class="shot">
+          <img src="{{IMG_02}}" alt="لقطة مقربة لحقول البيئة: الاسم والعبارات الصوتية وتفعيل التصفيق وعدد التصفيقات وسلوك الشاشات المفقودة والملاحظات" width="1518" height="1072">
+          <figcaption>حقول البيئة — الأرقام من 1 إلى 5 مشروحة في القائمة التالية.</figcaption>
+        </figure>
+
+        <ol class="legend">
+          <li><span class="num">1</span><div><span class="lt">Name — اسم البيئة</span><span class="ld">اسم تختاره أنت ويجب أن يكون مميزًا. يظهر في القائمة وفي الإشعارات. لا تستخدمه الأداة كمفتاح صوتي تلقائيًا.</span></div></li>
+          <li><span class="num">2</span><div><span class="lt">Voice phrases — العبارات الصوتية</span><span class="ld">عبارة أو أكثر، كل واحدة في سطر. عند النطق تُزال فروق حالة الأحرف وعلامات الترقيم والمسافات الزائدة والتشكيل العربي، ثم تُطابَق العبارة كاملة أو عند حدود كلمات داخل جملة أطول.</span></div></li>
+          <li><span class="num">3</span><div><span class="lt">Enable clap trigger — تفعيل التصفيق وعدده</span><span class="ld">غير مفعّل افتراضيًا للبيئة الجديدة. فعّله ثم اختر عدد التصفيقات من 1 إلى 20. لكل عدد بيئة واحدة فقط. لا يتطلب التصفيق أن تتكلم؛ يكفي ألا يوجد كلام أثناء الجلسة.</span></div></li>
+          <li><span class="num">4</span><div><span class="lt">Missing displays — إذا كانت شاشة غير موصولة</span><span class="ld"><span class="ui">CancelIfMissing</span>: لا تفتح أي شيء إن غابت شاشة يحتاجها التخطيط. <span class="ui">LaunchAvailable</span>: شغّل ما يمكن وتجاوز النوافذ التي تحتاج الشاشة الغائبة.</span></div></li>
+          <li><span class="num">5</span><div><span class="lt">Notes — ملاحظات</span><span class="ld">مساحة حرة لك لوصف البيئة أو تذكّر خطواتها. لا تؤثر في التشغيل.</span></div></li>
+        </ol>
+
+        <h3>مثال توضيحي — أنت من يضبطه</h3>
+        <p>لا توجد أي بيئة محفوظة مسبقًا. إن أردت لاحقًا إنشاء بيئة تشبه مثال الصور:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الحقل</th><th>قيمة تقترحها أنت (مثال فقط)</th></tr></thead>
+            <tbody>
+              <tr><td>Name</td><td><span class="ui">Bug Bounty</span></td></tr>
+              <tr><td>Voice phrases</td><td><code>bug bounty</code><br><code>start bug bounty</code></td></tr>
+              <tr><td>Clap trigger</td><td>مفعّل، العدد <code>2</code></td></tr>
+              <tr><td>Missing displays</td><td><span class="ui">CancelIfMissing</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tip"><span class="ico">تطابق مرن:</span> العبارة المكوّنة من أكثر من كلمة تطابق أيضًا داخل جملة أطول عند حدود الكلمات. فلو ضبطت <code>bug bounty</code> وقلت «open the bug bounty setup» فستُطابق. عند وجود تطابق لأكثر من عبارة مختلفة تُفضَّل العبارة الأطول، وإن بقي التباس فلا يُنفَّذ شيء.</div>
+        <div class="warn"><span class="ico">لا تعارض:</span> لا يمكن تكرار العبارة نفسها (بعد التطبيع) أو عدد التصفيقات نفسه بين بيئتين أو بين بيئة وهدف سريع. سيمنع الحفظ ويشرح لك موضع التعارض. يمكن للبيئة أن تعمل بالصوت فقط، أو بالتصفيق فقط، أو بكليهما. <strong>تعديل العدد أو العبارة متاح في أي وقت ثم اضغط Save.</strong></div>
+      </section>
+
+      <!-- ============================================================ 04 -->
+      <section class="card" id="actions">
+        <div class="section-head">
+          <span class="section-num">04</span>
+          <div>
+            <h2>الإجراءات: ماذا يحدث عند فتح البيئة؟</h2>
+            <p class="sub">أضف برامج، ملفات، مجلدات، روابط، سكربتات، أوامر PowerShell، أو تعليقات — كما تشاء.</p>
+          </div>
+        </div>
+        <p>تبويب <span class="ui">Actions</span> داخل البيئة المحددة يحتوي جدول الإجراءات وأزرار التحكم. الأرقام التالية تشير إلى الوظائف الرئيسية:</p>
+
+        <figure class="shot">
+          <img src="{{IMG_03}}" alt="لقطة لتبويب Actions مع أرقام وأسهم على أزرار الإضافة والتعديل والحذف والترتيب وأسهم التوضيح" width="1518" height="1072">
+          <figcaption>إدارة إجراءات البيئة — الأرقام من 1 إلى 6 مشروحة أدناه.</figcaption>
+        </figure>
+
+        <ol class="legend">
+          <li><span class="num">1</span><div><span class="lt">Add — إضافة إجراء</span><span class="ld">يفتح نافذة الإجراء حيث تختار النوع والهدف والوسائط وخيارات التشغيل.</span></div></li>
+          <li><span class="num">2</span><div><span class="lt">Edit — تعديل الإجراء</span><span class="ld">عدّل الإجراء المحدد. يمكنك أيضًا النقر نقرًا مزدوجًا على أي صف في الجدول لفتح نافذة التعديل.</span></div></li>
+          <li><span class="num">3</span><div><span class="lt">Remove — حذف الإجراء</span><span class="ld">يحذف الإجراء المحدد من البيئة الحالية. لا يؤثر على البيئات الأخرى.</span></div></li>
+          <li><span class="num">4</span><div><span class="lt">Up — تحريك لأعلى</span><span class="ld">قدّم الإجراء في ترتيب التشغيل. الإجراءات تُنفَّذ بالترتيب من أعلى إلى أسفل.</span></div></li>
+          <li><span class="num">5</span><div><span class="lt">Down — تحريك لأسفل</span><span class="ld">أخّر الإجراء في ترتيب التشغيل. في الرسم التوضيحي، الإجراءات المتأخرة تُرسم فوق غيرها عندما تتراكب نوافذها.</span></div></li>
+          <li><span class="num">6</span><div><span class="lt">سطر التوضيح أسفل الجدول</span><span class="ld">يذكّر بأن النقر المزدوج يعدّل، وأن الترتيب يُغيّر بالأسهم، وأن النوافذ التي تُرسم في Layout هي فقط إجراءات <span class="ui">Application</span> المفعّلة والتي لها موضع.</span></div></li>
+        </ol>
+
+        <h3>معنى أعمدة الجدول</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>العمود</th><th>ماذا يعني؟</th></tr></thead>
+            <tbody>
+              <tr><td>Name</td><td>اسم الإجراء كما يظهر لك في الجدول وفي محرر الشاشات.</td></tr>
+              <tr><td>Kind</td><td>نوعه: Application أو File أو Folder أو URL أو PowerShell script أو Batch script أو Command أو Comment.</td></tr>
+              <tr><td>Target</td><td>المسار أو الرابط أو السكربت أو الأمر الذي سيُنفَّذ.</td></tr>
+              <tr><td>Placement</td><td>الشاشة والمكان والحجم إن كان التخطيط مفعّلًا لهذا الإجراء. الشرطة <code>—</code> تعني أنه بلا موضع محفوظ ولن يدخل في Layout.</td></tr>
+              <tr><td>Enabled</td><td><span class="ui">Yes</span> لتشغيله ضمن البيئة. الإجراء المعطّل يبقى محفوظًا لكنه لا يُنفَّذ ولا يُرسم في Layout.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>أنواع الإجراءات</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>النوع</th><th>ما يفعله بالتفصيل</th></tr></thead>
+            <tbody>
+              <tr><td>Application</td><td>يشغّل ملفًا تنفيذيًا <code>.exe</code> مع وسائط اختيارية. هو النوع الوحيد الذي يدعم <strong>موضع النافذة</strong> وخيار <strong>إعادة استخدام نافذة مفتوحة</strong>.</td></tr>
+              <tr><td>File</td><td>يفتح ملفًا باستخدام البرنامج المرتبط به في Windows.</td></tr>
+              <tr><td>Folder</td><td>يفتح مجلدًا في مستكشف الملفات.</td></tr>
+              <tr><td>URL</td><td>يفتح رابط <code>http://</code> أو <code>https://</code> في المتصفح الافتراضي.</td></tr>
+              <tr><td>PowerShell script</td><td>يشغّل ملف <code>.ps1</code> بواسطة <code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File</code> مع وسائط ومجلد عمل اختياريين.</td></tr>
+              <tr><td>Batch script</td><td>يشغّل ملف <code>.cmd</code> أو <code>.bat</code> عبر <code>cmd.exe /d /s /c</code> مع وسائط ومجلد عمل اختياريين.</td></tr>
+              <tr><td>Command</td><td>يشغّل أمر Windows PowerShell 5.1 كاملًا مكتوبًا في حقل <strong>Target</strong>. لا يُستخدم حقل Arguments مع هذا النوع.</td></tr>
+              <tr><td>Comment</td><td>خطوة توضيحية فقط بلا تنفيذ؛ مفيدة لتسجيل ملاحظة داخل ترتيب البيئة.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>خيارات نافذة الإجراء</h3>
+        <ul>
+          <li><strong>الاسم (Name):</strong> اسم واضح مثل <span class="ui">Proxy</span> أو <span class="ui">Terminal</span>.</li>
+          <li><strong>Kind:</strong> النوع من الجدول أعلاه؛ تتغير الحقول المتاحة حسب النوع.</li>
+          <li><strong>Target:</strong> مسار البرنامج/الملف/المجلد أو الرابط أو السكربت أو الأمر. زر <span class="ui">Browse…</span> يساعدك في اختيار ملف مناسب.</li>
+          <li><strong>Arguments:</strong> وسائط اختيارية للتطبيق أو السكربت. مثال تطبيقي: فتح المتصفح على عنوان URL بتمريره كوسيطة. لا يظهر/يُستخدم مع Command.</li>
+          <li><strong>Working folder:</strong> مجلد بدء التشغيل. إن تُرك فارغًا يُستخدم مجلد البرنامج/الافتراضي.</li>
+          <li><strong>Include in layout:</strong> خاص بـ Application. عند تفعيله يُنشأ موضع قابل للتحرير وتختاره أنت لاحقًا في Layout. لا يضيف التطبيق موضعًا من تلقاء نفسه دون تفعيلك.</li>
+          <li><strong>IfRunning:</strong> لـ Application فقط — <span class="ui">LaunchNew</span> يفتح نسخة جديدة دائمًا، و<span class="ui">ReuseExisting</span> يبحث عن نافذة ظاهرة للبرنامج نفسه ويحرّكها إلى تصميمك بدل فتح نسخة جديدة. إن لم يجد نافذة يفتح البرنامج.</li>
+          <li><strong>Run hidden:</strong> متاح للسكربتات والأوامر لإخفاء نافذة الكونسول.</li>
+          <li><strong>Confirm before run:</strong> يطلب موافقة نعم/لا قبل تنفيذ الإجراء، والاختيار الافتراضي هو «لا».</li>
+          <li><strong>Notes:</strong> ملاحظات حرة للإجراء.</li>
+        </ul>
+        <div class="danger"><span class="ico">تنبيه أمني:</span> يمكنك كتابة أي أمر أو سكربت، وسيُنفَّذ بصلاحيات حسابك الحالية عند فتح البيئة. راجع الأمر قبل حفظه، وفعّل <span class="ui">ConfirmBeforeRun</span> للإجراءات الحساسة. التطبيق لا يرفع الصلاحيات تلقائيًا إلى Administrator، والكلام العشوائي لا يتحول إلى أوامر من تلقاء نفسه.</div>
+      </section>
+
+      <!-- ============================================================ 05 -->
+      <section class="card" id="layout">
+        <div class="section-head">
+          <span class="section-num">05</span>
+          <div>
+            <h2>تصميم الشاشات — الـ Layout</h2>
+            <p class="sub">أنت من يحدد الشاشة والمكان والحجم لكل نافذة. لا يوجد تخطيط جاهز مفروض عليك.</p>
+          </div>
+        </div>
+        <p>افتح البيئة المطلوبة ثم تبويب <span class="ui">Layout</span>. تظهر الشاشات الموصولة بترتيبها الفعلي، وأي إجراء <span class="ui">Application</span> مفعّل وله موضع يظهر مستطيلًا أزرق. لاحظ أن الصورة تستخدم بيانات عرض تجريبية على أربع شاشات.</p>
+
+        <figure class="shot">
+          <img src="{{IMG_04}}" alt="لقطة لمحرر Layout على أربع شاشات مع مستطيلات النوافذ وأرقام وأسهم على الشاشات والمحددات والحقول الرقمية" width="1518" height="1072">
+          <figcaption>محرر Layout — الأرقام من 1 إلى 9 مشروحة أدناه.</figcaption>
+        </figure>
+
+        <ol class="legend">
+          <li><span class="num">1</span><div><span class="lt">خريطة الشاشات</span><span class="ld">تُرسم بأبعادها الحقيقية واتجاهها. كل بطاقة تعرض اسم/رقم الشاشة، الدقة، وعلامة <span class="ui">PRIMARY</span> أو <span class="ui">PORTRAIT · ROT 270°</span> للشاشات الطولية المقلوبة.</span></div></li>
+          <li><span class="num">2</span><div><span class="lt">مستطيلات النوافذ</span><span class="ld">كل مستطيل أزرق هو إجراء Application له موضع. الاسم ونسبة العرض/الارتفاع تظهر داخل المستطيل. المستطيل المحدد له إطار ذهبي ومقبض تحجيم في الزاوية السفلية (حسب اتجاه الشاشة) يظهر بلون أصفر.</span></div></li>
+          <li><span class="num">3</span><div><span class="lt">تعليمات الرسم</span><span class="ld">اسحب النافذة لنقلها، وأفلتها على شاشة أخرى لنقلها إليها، واسحب الزاوية السفلية لتكبيرها أو تصغيرها. يمنع المحرر خروج أي مستطيل عن مساحة عمل شاشته.</span></div></li>
+          <li><span class="num">4</span><div><span class="lt">Environment — اختيار البيئة</span><span class="ld">إن كنت تحرر أكثر من بيئة يمكنك التبديل من هنا. يرتبط المحرر بالبيئة المحددة.</span></div></li>
+          <li><span class="num">5</span><div><span class="lt">Window — اختيار النافذة</span><span class="ld">اختر الإجراء الذي تريد ضبط مستطيله. يمكنك أيضًا النقر على المستطيل مباشرة في اللوحة.</span></div></li>
+          <li><span class="num">6</span><div><span class="lt">Display — الشاشة الهدف</span><span class="ld">انقل النافذة إلى شاشة محددة. القيم المحفوظة نسبية داخل مساحة عمل تلك الشاشة، لذا تبقى صحيحة عند تغيّر الدقة أو التحجيم.</span></div></li>
+          <li><span class="num">7</span><div><span class="lt">State — حالة النافذة</span><span class="ld"><span class="ui">Normal</span> بالحجم والمكان المحددين، <span class="ui">Maximized</span> مكبّرة على الشاشة الهدف، <span class="ui">Minimized</span> مصغّرة.</span></div></li>
+          <li><span class="num">8</span><div><span class="lt">الحقول الرقمية: <span class="ui">X%</span> و<span class="ui">Y%</span> و<span class="ui">Width%</span> و<span class="ui">Height%</span></span><span class="ld">بديل دقيق للسحب. القيم نسب مئوية من مساحة عمل الشاشة الهدف؛ مثلًا <code>Width 62%</code> يعني 62% من عرض مساحة العمل. تتزامن الحقول مع المستطيل المرسوم.</span></div></li>
+          <li><span class="num">9</span><div><span class="lt">Remove from layout</span><span class="ld">يزيل موضع النافذة من التخطيط فقط. الإجراء نفسه يبقى في تبويب Actions. لإضافته مجددًا استخدم زر <span class="ui">Add to layout</span> أو خيار <span class="ui">Include in layout</span> في نافذة الإجراء.</span></div></li>
+        </ol>
+
+        <h3>كيف تضيف نافذة إلى التخطيط؟</h3>
+        <ol>
+          <li>في تبويب <span class="ui">Actions</span> أضف إجراءً من نوع <span class="ui">Application</span> واختر مسار البرنامج.</li>
+          <li>فعّل <span class="ui">Include in layout</span> داخل نافذة الإجراء ثم اضغط <span class="ui">OK</span>.</li>
+          <li>افتح <span class="ui">Layout</span>، اختر الشاشة والنافذة، ثم اسحب/غيّر الحجم أو اكتب النسب. اضغط <span class="ui">Save</span>.</li>
+        </ol>
+        <div class="tip"><span class="ico">لا يوجد Layout جاهز:</span> إجراء Application جديد لا يحصل على موضع إلا عندما تختار أنت إدخاله إلى التخطيط. الإجراءات من أنواع File/Folder/URL/السكربتات لا يمكن إعطاؤها موضع نافذة.</div>
+
+        <h3>الشاشات المكتشفة على هذا الجهاز</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>المعرّف</th><th>الاتجاه</th><th>مساحة العمل</th><th>الدوران</th></tr></thead>
+            <tbody>
+              <tr><td><code>\\.\DISPLAY1</code></td><td>أفقي — الشاشة الأساسية (مخرج اللابتوب)</td><td><span dir="ltr">1920 × 1020</span></td><td>0°</td></tr>
+              <tr><td><code>\\.\DISPLAY2</code></td><td>أفقي</td><td><span dir="ltr">1920 × 1032</span></td><td>0°</td></tr>
+              <tr><td><code>\\.\DISPLAY6</code></td><td><strong>طولي (مقلوب) — Philips</strong></td><td><span dir="ltr">1080 × 1872</span></td><td>270°</td></tr>
+              <tr><td><code>\\.\DISPLAY7</code></td><td>أفقي — ASUS VW228</td><td><span dir="ltr">1920 × 1032</span></td><td>0°</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">أرقام <code>DISPLAYn</code> يمنحها Windows وقد تتغير عند إعادة توصيل الشاشات أو تغيير ترتيبها. إذا حدث ذلك فقد يعتبر التخطيط أن الشاشة المحفوظة مفقودة؛ اضغط <span class="ui">Refresh displays</span> وأعد تعيين النافذة إن لزم. التطبيق لا يغيّر إعدادات العرض في Windows.</p>
+
+        <h3>سلوك الشاشة المفقودة</h3>
+        <div class="grid2">
+          <div class="mini"><h4>CancelIfMissing — الافتراضي</h4><p>يتحقق قبل فتح أي شيء من وجود كل الشاشات التي يحتاجها التخطيط. إن غابت واحدة لا يفتح أي إجراء ويخبرك بالشاشة والإجراء المعنيين، حتى لا تحصل على بيئة نصف جاهزة.</p></div>
+          <div class="mini"><h4>LaunchAvailable</h4><p>يشغّل كل الإجراءات التي لا تعتمد على الشاشة الغائبة، ويترك النوافذ التي تحتاجها، ويذكر لك ما تم تخطيه. مناسب إذا أردت الاستمرار بأقل الخسائر.</p></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 06 -->
+      <section class="card" id="quick">
+        <div class="section-head">
+          <span class="section-num">06</span>
+          <div>
+            <h2>الأوامر الصوتية السريعة — Quick Targets</h2>
+            <p class="sub">لفتح برنامج واحد مباشرة بالصوت، دون بناء بيئة أو تخطيط.</p>
+          </div>
+        </div>
+        <p>استخدم تبويب <span class="ui">Quick Targets</span> لربط عبارة صوتية ببرنامج. هذا مختلف عن البيئة: هنا يفتح التطبيق برنامجًا واحدًا فقط ولا يحرّك نوافذه ضمن تصميم.</p>
+
+        <figure class="shot">
+          <img src="{{IMG_05}}" alt="لقطة لتبويب Quick Targets مع أرقام وأسهم على القائمة وأزرار الإضافة والاسم والمسار والوسائط ومجلد العمل والعبارات الصوتية" width="1518" height="1072">
+          <figcaption>محرر Quick Targets — الأرقام من 1 إلى 7 مشروحة أدناه.</figcaption>
+        </figure>
+
+        <ol class="legend">
+          <li><span class="num">1</span><div><span class="lt">قائمة الأهداف السريعة</span><span class="ld">اختر هدفًا لتحرير حقوله. مثلًا <span class="ui">Brave Browser</span> و<span class="ui">Calculator</span> في الصورة التجريبية.</span></div></li>
+          <li><span class="num">2</span><div><span class="lt">إدارة الأهداف السريعة</span><span class="ld"><span class="ui">Add</span> لإضافة هدف، <span class="ui">Duplicate</span> لنسخ المحدد، <span class="ui">Delete</span> لحذف المحدد.</span></div></li>
+          <li><span class="num">3</span><div><span class="lt">Name — اسم الهدف</span><span class="ld">اسم وصفي يظهر في القائمة وفي الإشعارات.</span></div></li>
+          <li><span class="num">4</span><div><span class="lt">Program path وزر Browse…</span><span class="ld">المسار الكامل لملف البرنامج التنفيذي. زر <span class="ui">Browse…</span> يفتح نافذة اختيار ملف؛ أو اكتب المسار يدويًا. يمكن أن يحتوي على متغيرات بيئة مثل <code>%PROGRAMFILES%</code>.</span></div></li>
+          <li><span class="num">5</span><div><span class="lt">Arguments — الوسائط</span><span class="ld">اختيارية. مثلًا رابط أو اسم ملف يفتحه البرنامج عند تشغيله.</span></div></li>
+          <li><span class="num">6</span><div><span class="lt">Working folder — مجلد العمل</span><span class="ld">اختياري. المجلد الذي يبدأ فيه البرنامج. فارغًا يعني المجلد الافتراضي للبرنامج.</span></div></li>
+          <li><span class="num">7</span><div><span class="lt">Voice phrases — العبارات الصوتية</span><span class="ld">عبارة أو أكثر لفتح هذا البرنامج، كل واحدة في سطر. اضغط <span class="ui">Save</span> لتطبيق التغييرات. عند نجاح المطابقة يفتح البرنامج مباشرة دون الحاجة إلى Layout.</span></div></li>
+        </ol>
+        <div class="note"><span class="ico">تذكّر:</span> عبارات Quick Targets لا يجوز أن تتعارض مع عبارات البيئات أو غيرها من الأهداف السريعة. إن أردت فتح Brave مع صفحات ومواقع محددة افتحه من بيئة كإجراء Application مع <strong>Arguments</strong>، أو أنشئ أكثر من Quick Target إن كان لكل عبارة هدف مختلف.</div>
+      </section>
+
+      <!-- ============================================================ 07 -->
+      <section class="card" id="settings">
+        <div class="section-head">
+          <span class="section-num">07</span>
+          <div>
+            <h2>الإعدادات — الاختصار والصوت والتصفيق والنموذج</h2>
+            <p class="sub">اضغط Save بعد أي تعديل. القيم الحالية والافتراضية موضحة أدناه.</p>
+          </div>
+        </div>
+        <p>تبويب <span class="ui">Settings</span> هو المكان الذي تضبط فيه سلوك الاستماع. يُعرض الجزء العلوي هنا؛ بعض العناصر الإضافية أسفل الصفحة تُذكر بعد الشرح.</p>
+
+        <figure class="shot">
+          <img src="{{IMG_06}}" alt="لقطة لتبويب Settings مع أرقام وأسهم على الاختصار ومهلة الاستماع وإعدادات التصفيق والصوت واللغة والنموذج المحلي وزر التنزيل" width="1518" height="1072">
+          <figcaption>إعدادات التشغيل والمحرك المحلي — الأرقام من 1 إلى 11 مشروحة أدناه.</figcaption>
+        </figure>
+
+        <ol class="legend">
+          <li><span class="num">1</span><div><span class="lt">Global shortcut</span><span class="ld">الاختصار العام الذي يفتح جلسة الاستماع من أي مكان. الافتراضي <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd>. يتطلب مفتاح تعديل مع حرف/رقم/مسافة، أو مفتاح وظيفي F1–F24. إذا تعذّر تسجيله يعرض التطبيق سببًا.</span></div></li>
+          <li><span class="num">2</span><div><span class="lt">Listening timeout (ms)</span><span class="ld">الحد الأقصى لعمر جلسة الاستماع الواحدة. الافتراضي 8000 مللي ثانية. إن لم يصل كلام أو تصفيق خلالها تُغلق الجلسة ويعود التطبيق إلى الخمول. المدى المقبول 2000–60000.</span></div></li>
+          <li><span class="num">3</span><div><span class="lt">Clap finish delay (ms)</span><span class="ld">مدة الصمت بعد آخر تصفيقة قبل اعتماد العدد وفتح البيئة. الافتراضي 650 مللي ثانية. إذا كانت تصفيقاتك أبطأ فزد القيمة قليلًا. المدى 250–3000.</span></div></li>
+          <li><span class="num">4</span><div><span class="lt">Minimum gap between claps (ms)</span><span class="ld">أقل فاصل يُعتبر تصفيقتين منفصلتين؛ يساعد في تجاهل صدى التصفيقة الواحدة. الافتراضي 170. المدى 80–600.</span></div></li>
+          <li><span class="num">5</span><div><span class="lt">Clap sensitivity (0.05–1.00)</span><span class="ld">كلما زادت القيمة استجاب الكاشف لتصفيقات أضعف. إن كانت الضجة الخلفية تسبب تصفيقًا وهميًا فخفّضها؛ وإن كانت التصفيقات لا تُحتسب فزدها تدريجيًا. الافتراضي 0.60.</span></div></li>
+          <li><span class="num">6</span><div><span class="lt">Speech end silence (ms)</span><span class="ld">مدة الصمت التي تنهي الجملة المنطوقة. الافتراضي 800. زدها إن كان الكلام يتقطع مبكرًا، أو أنقصها لاستجابة أسرع. المدى 250–3000.</span></div></li>
+          <li><span class="num">7</span><div><span class="lt">Minimum speech duration (ms)</span><span class="ld">أقصر مدة تُعتبر كلامًا؛ الأصوات الأقصر تُتجاهل. الافتراضي 180. المدى 50–1500.</span></div></li>
+          <li><span class="num">8</span><div><span class="lt">Speech language</span><span class="ld"><span class="ui">auto</span> يجعل Whisper يكتشف اللغة تلقائيًا (النموذج المضمّن متعدد اللغات). لفرض لغة استخدم رمزها مثل <code>en</code> للإنجليزية أو <code>ar</code> للعربية. يجب ألا يكون الحقل فارغًا.</span></div></li>
+          <li><span class="num">9</span><div><span class="lt">Model override — مسار نموذج مخصص</span><span class="ld">اتركه فارغًا لاستخدام النموذج الموجود في مجلد النموذج. يمكنك كتابة مسار مطلق أو نسبي، أو استخدام <span class="ui">Browse…</span> لاختيار ملف نموذج ggml، و<span class="ui">Clear</span> لإلغاء التجاوز.</span></div></li>
+          <li><span class="num">10</span><div><span class="lt">Model folder — مجلد النموذج الفعلي</span><span class="ld">يعرض المسار الذي سيُستخدم فعلًا (نموذج مضمّن داخل الحزمة المحمولة، أو مجلد البيانات إذا نزّلت النموذج هناك). للقراءة فقط.</span></div></li>
+          <li><span class="num">11</span><div><span class="lt">Download / prepare local model</span><span class="ld">يحمّل النموذج الافتراضي <code>ggml-base.bin</code> (نحو 148 ميجابايت) عند الحاجة ويعرض شريط تقدم. لا يبدأ أي تنزيل تلقائيًا. إن كان النموذج موجودًا فالعملية سريعة. يلزم اتصال بالإنترنت مرة واحدة فقط عند التنزيل، ثم يعمل الصوت محليًا.</span></div></li>
+        </ol>
+
+        <h3>عناصر إضافية في أسفل تبويب Settings</h3>
+        <ul>
+          <li><strong>Refresh displays:</strong> يعيد قراءة الشاشات الموصولة ويحدّث محرر Layout.</li>
+          <li><strong>Data folder:</strong> يعرض مكان ملف الإعدادات المحلي.</li>
+          <li><strong>شريط تقدم التنزيل:</strong> يظهر أسفل زر تنزيل النموذج أثناء التحضير.</li>
+        </ul>
+
+        <h3>جدول مرجعي سريع لكل إعداد</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الإعداد</th><th>الافتراضي</th><th>المدى أو الملاحظة</th></tr></thead>
+            <tbody>
+              <tr><td>Global shortcut</td><td><span dir="ltr">Ctrl+Alt+Space</span></td><td>يتطلب مفتاح تعديل مع حرف/رقم/مسافة، أو F1–F24.</td></tr>
+              <tr><td>Listening timeout</td><td><span dir="ltr">8000 ms</span></td><td>2000–60000</td></tr>
+              <tr><td>Clap finish delay</td><td><span dir="ltr">650 ms</span></td><td>250–3000</td></tr>
+              <tr><td>Minimum gap between claps</td><td><span dir="ltr">170 ms</span></td><td>80–600</td></tr>
+              <tr><td>Clap sensitivity</td><td><span dir="ltr">0.60</span></td><td>0.05–1.00</td></tr>
+              <tr><td>Speech end silence</td><td><span dir="ltr">800 ms</span></td><td>250–3000</td></tr>
+              <tr><td>Minimum speech duration</td><td><span dir="ltr">180 ms</span></td><td>50–1500</td></tr>
+              <tr><td>Whisper language</td><td><span dir="ltr">auto</span></td><td><code>auto</code> أو رمز لغة مثل <code>en</code> / <code>ar</code>؛ لا تتركه فارغًا.</td></tr>
+              <tr><td>Model override</td><td>فارغ</td><td>فارغ = النموذج الموجود في مجلد النموذج.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="warn"><span class="ico">قيم خارج المدى:</span> سيرفض التطبيق الحفظ ويعرض الأخطاء فوق زر Save. صحّح القيم ثم أعد المحاولة. بعد نجاح الحفظ يُعاد بناء محرك الاستماع ويُغلق الميكروفون إن كان مفتوحًا، ويعود التطبيق إلى حالة الخمول.</div>
+      </section>
+
+      <!-- ============================================================ 08 -->
+      <section class="card" id="daily">
+        <div class="section-head">
+          <span class="section-num">08</span>
+          <div>
+            <h2>الاستخدام اليومي: ماذا يحدث بالترتيب؟</h2>
+            <p class="sub">دورة قصيرة من الاختصار حتى فتح البيئة، ثم يعود الميكروفون إلى الإغلاق.</p>
+          </div>
+        </div>
+        <div class="flow" aria-label="خطوات استخدام التطبيق">
+          <div class="step"><span class="sn">1</span><b>اضغط الاختصار</b><span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> أو اختر Listen Now من منطقة الإشعارات.</span></div>
+          <span class="arrow" aria-hidden="true">←</span>
+          <div class="step"><span class="sn">2</span><b>حالة Listening</b><span>يفتح التطبيق الميكروفون لجلسة واحدة محدودة بمهلة الاستماع.</span></div>
+          <span class="arrow" aria-hidden="true">←</span>
+          <div class="step"><span class="sn">3</span><b>قل عبارتك أو صفّق</b><span>أول أمر صالح يُطابق إعداداتك: عبارة صوتية أو العدد المخصص من التصفيقات.</span></div>
+          <span class="arrow" aria-hidden="true">←</span>
+          <div class="step"><span class="sn">4</span><b>يُغلق الميكروفون</b><span>في التصفيق يُغلق بعد اعتماد العدد، وفي الكلام بعد انتهاء الجملة وقبل التفريغ النصي المحلي.</span></div>
+          <span class="arrow" aria-hidden="true">←</span>
+          <div class="step"><span class="sn">5</span><b>تجهيز البيئة أو فتح البرنامج</b><span>تُشغَّل الإجراءات ويُطبَّق التخطيط المحفوظ، ثم يعود التطبيق إلى Idle — mic off.</span></div>
+        </div>
+
+        <h3>سيناريوهات الاستخدام</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ما تفعله</th><th>ما يحدث</th></tr></thead>
+            <tbody>
+              <tr><td>تقول عبارة مرتبطة ببيئة مثل «bug bounty» (إن أضفتها)</td><td>تُنفَّذ إجراءات تلك البيئة بالترتيب، وتوضع نوافذ Application حسب التخطيط.</td></tr>
+              <tr><td>تقول عبارة هدف سريع مثل «open brave browser» (إن أضفتها)</td><td>يُفتح برنامج Quick Target مباشرة بوسائطه الاختيارية، دون Layout.</td></tr>
+              <tr><td>تصمت وتصفّق عددًا مثل تصفيقتين</td><td>بعد مرور Clap finish delay تُفتح البيئة المرتبطة بذلك العدد إن وُجدت.</td></tr>
+              <tr><td>تصفّق عددًا غير مرتبط بأي بيئة</td><td>لا تُفتح بيئة، ويظهر إشعار بأنه لا يوجد أمر مرتبط بذلك العدد، ثم يعود التطبيق للخمول.</td></tr>
+              <tr><td>لا تتكلم ولا تصفّق</td><td>تنتهي الجلسة عند Listening timeout ويعود الميكروفون للإغلاق.</td></tr>
+              <tr><td>تضغط الاختصار مرة ثانية أو تختار Cancel Listening</td><td>تُلغى الجلسة فورًا ويُغلق الميكروفون.</td></tr>
+              <tr><td>تطلب إجراءً فيه Confirm before run</td><td>تظهر رسالة تأكيد نعم/لا؛ الاختيار الافتراضي «لا». إن رفضت يتوقف تنفيذ البيئة عند هذا الإجراء.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tip"><span class="ico">أول تجربة:</span> استخدم <span class="ui">Listen Now</span> من منطقة الإشعارات إن لم يعمل الاختصار العالمي، وتأكد من ظهور <span class="ui">Speech model: ready</span>. ابدأ ببيئة بسيطة بإجراء واحد ثم أضف البقية تدريجيًا. راقب شريط الحالة والإشعارات؛ فهي تخبرك بما تعرّف عليه التطبيق.</div>
+      </section>
+
+      <!-- ============================================================ 09 -->
+      <section class="card" id="privacy">
+        <div class="section-head">
+          <span class="section-num">09</span>
+          <div>
+            <h2>الخصوصية والأمان</h2>
+            <p class="sub">استماع عند الطلب فقط، ومعالجة محلية، وقدرة تحكم كاملة بما يُنفَّذ.</p>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="mini"><h3>لا استماع دائم</h3><p>لا يوجد كائن التقاط صوتي مفتوح في وضع الخمول. الميكروفون يُفتح فقط عند الاختصار العام أو <span class="ui">Listen Now</span>، ولفترة محدودة ثم يُغلق في كل مسارات الانتهاء: نجاح، إلغاء، مهلة، خطأ.</p></div>
+          <div class="mini"><h3>الصوت لا يُكتب على القرص</h3><p>تُعالج العينات الصوتية في الذاكرة، وتُحوَّل إلى صورة WAV داخلية ثم إلى نص محليًا. لا يوجد تسجيل صوتي محفوظ.</p></div>
+          <div class="mini"><h3>لا خدمة سحابية للكلام</h3><p>عملية الشبكة الوحيدة هي تنزيل نموذج Whisper الاختياري والواضح من زر Settings. النسخة المحمولة هنا تحمل النموذج أصلًا.</p></div>
+          <div class="mini"><h3>أوامرك المحددة فقط</h3><p>النص المفرّغ أو عدد التصفيقات يختار البيئة/الهدف الذي أعددته أنت. لا يحوّل التطبيق الكلام الحر إلى أوامر نظام عبر ذكاء اصطناعي.</p></div>
+        </div>
+        <ul>
+          <li><strong>التحكم في التنفيذ:</strong> يمكنك جعل أي إجراء يطلب تأكيدًا قبل تنفيذه. الإجراءات التي تضيفها أنت فقط هي التي تُنفَّذ، وبصلاحيات حسابك الحالية.</li>
+          <li><strong>السجلات:</strong> قد يُكتب فقط نص استثناء غير متوقع في <code>logs\errors.log</code>؛ لا تُكتب النصوص المفرغة ولا الصوت.</li>
+          <li><strong>الإعدادات محلية:</strong> ملف JSON بسيط على جهازك، ويمكنك استخدام مجلد بيانات منفصل عبر <code>IRON_MAN_ENV_DATA_DIR</code>.</li>
+          <li><strong>أنت المسؤول عن الأوامر:</strong> لا تضف سكربتات أو أوامر من مصدر غير موثوق، خصوصًا مع إجراءات لا تطلب تأكيدًا. راجع الأمر وتأكد من مجلد العمل قبل الحفظ.</li>
+        </ul>
+      </section>
+
+      <!-- ============================================================ 10 -->
+      <section class="card" id="data">
+        <div class="section-head">
+          <span class="section-num">10</span>
+          <div>
+            <h2>البيانات، النسخ الاحتياطي، وإعادة الضبط</h2>
+            <p class="sub">أين تحفظ إعداداتك وكيف تنقلها أو تبدأ من جديد.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>العنصر</th><th>المكان</th><th>ملاحظات</th></tr></thead>
+            <tbody>
+              <tr><td>الإعدادات والبيئات</td><td><code>%LOCALAPPDATA%\IRON-Man-Env\settings.json</code></td><td>يُنشأ عند أول ضغطة Save ناجحة. يحتوي كل بياناتك المحلية.</td></tr>
+              <tr><td>النموذج مع النسخة المحمولة</td><td><code>&lt;مجلد الحزمة&gt;\models\ggml-base.bin</code></td><td>مضمّن ويعمل دون إنترنت.</td></tr>
+              <tr><td>نموذج نزّلته من التطبيق</td><td><code>%LOCALAPPDATA%\IRON-Man-Env\models\ggml-base.bin</code></td><td>يُفضّل التطبيق النموذج الموجود محليًا في بيانات التطبيق إن وُجد، وإلا يستخدم المضمّن.</td></tr>
+              <tr><td>سجل الأخطاء</td><td><code>%LOCALAPPDATA%\IRON-Man-Env\logs\errors.log</code></td><td>تفاصيل الاستثناءات غير المتوقعة فقط عند حدوثها.</td></tr>
+              <tr><td>مجلد بيانات بديل</td><td>قيمة <code>IRON_MAN_ENV_DATA_DIR</code></td><td>عيّن متغير بيئة قبل تشغيل التطبيق لاستخدام ملف إعدادات ونماذج منفصلة.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid2">
+          <div class="mini"><h4>نسخ احتياطي</h4><p>أغلق التطبيق من <span class="ui">Exit</span>، ثم انسخ <code>settings.json</code> إلى مكان آمن. لاستعادته أعد الملف إلى مكانه قبل التشغيل.</p></div>
+          <div class="mini"><h4>إعادة الضبط</h4><p>أغلق التطبيق، ثم انقل أو احذف <code>settings.json</code>. سيبدأ التطبيق فارغًا تمامًا.</p></div>
+          <div class="mini"><h4>نقل التطبيق</h4><p>انقل مجلد الحزمة المستخرج كاملًا. الإعدادات تبقى في LOCALAPPDATA. يمكنك نقلها أيضًا مع مجلد البيانات البديل.</p></div>
+          <div class="mini"><h4>إلغاء التثبيت</h4><p>لا يوجد مثبّت: أغلق التطبيق من <span class="ui">Exit</span> واحذف مجلد الحزمة. واحذف <code>%LOCALAPPDATA%\IRON-Man-Env</code> إن أردت مسح إعداداتك ونماذجك المحلية.</p></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 11 -->
+      <section class="card" id="troubleshooting">
+        <div class="section-head">
+          <span class="section-num">11</span>
+          <div>
+            <h2>استكشاف الأخطاء وإصلاحها</h2>
+            <p class="sub">ابدأ بأكثر الأسباب شيوعًا، ثم جرّب الحلول بالترتيب.</p>
+          </div>
+        </div>
+
+        <details class="faq" open>
+          <summary>الاختصار Ctrl+Alt+Space لا يفعل شيئًا.</summary>
+          <div class="body"><ul>
+            <li>تأكد أن التطبيق ما زال يعمل في منطقة الإشعارات، وأنك لم تضغط Exit.</li>
+            <li>قد يكون الاختصار محجوزًا لبرنامج آخر. اختر اختصارًا جديدًا في Settings ثم اضغط Save، وراقب رسالة خطأ التسجيل إن وُجدت.</li>
+            <li>جرّب <span class="ui">Listen Now</span> من قائمة رمز التطبيق للتأكد من أن الاستماع نفسه يعمل.</li>
+            <li>تأكد من وجود بيئة واحدة على الأقل لها عبارة صوتية أو عدد تصفيقات مفعّل.</li>
+          </ul></div>
+        </details>
+
+        <details class="faq">
+          <summary>الترويسة تقول Speech model: not ready.</summary>
+          <div class="body"><ul>
+            <li>في النسخة المحمولة تأكد من وجود <code>models\ggml-base.bin</code> بحجم سليم ضمن مجلد الحزمة.</li>
+            <li>في تشغيل من المصدر افتح Settings واضغط <span class="ui">Download / prepare local model</span> لتنزيله مرة واحدة (نحو 148 ميجابايت، يحتاج إنترنت وقت التنزيل فقط).</li>
+            <li>إن وضعت مسار Model override مخصصًا فتأكد من وجود الملف هناك أو اضغط Clear ثم Save ثم أعد تنزيل النموذج الافتراضي.</li>
+          </ul></div>
+        </details>
+
+        <details class="faq">
+          <summary>الحالة تصل إلى Listening لكن العبارة الصوتية لا تفتح شيئًا.</summary>
+          <div class="body"><ul>
+            <li>تأكد من نطق عبارة موجودة حرفيًا ضمن Voice phrases للبيئة أو ضمن Quick Target. راجع العبارات المحفوظة بعد Save.</li>
+            <li>تحقق من لغة الكلام؛ جرّب <code>ar</code> أو <code>en</code> بدل <code>auto</code> إن كانت الجملة قصيرة أو اللهجة بعيدة عن النموذج.</li>
+            <li>أضف صيغًا بديلة للعبارة في سطر منفصل لكل صيغة، وانطق بوضوح قبل انتهاء Listening timeout.</li>
+            <li>قد تكون العبارة مشتركة مع هدف آخر؛ التطبيق يمنع الحفظ عند التعارض، فراجع لوحة الأخطاء.</li>
+            <li>راقب الإشعارات: إن لم يتعرف التطبيق على النص فسيخبرك، ويغلق الميكروفون ويعود للخمول.</li>
+          </ul></div>
+        </details>
+
+        <details class="faq">
+          <summary>التصفيق لا يُحتسب أو يفتح البيئة الخطأ أو يفتح دون تصفيق.</summary>
+          <div class="body"><ul>
+            <li>صفّق تصفيقات واضحة ومنفصلة. الحد الأدنى بين التصفيقات افتراضيًا 170 مللي ثانية؛ لا تجعلها أبطأ من Clap finish delay وإلا اعتُمد العدد قبل أن تكمل.</li>
+            <li>إن كانت التصفيقات الضعيفة لا تُسمع فارفع Clap sensitivity قليلًا (مثل 0.65–0.75). إن كانت أصوات الميكروفون أو ضجيج الغرفة تسبب تصفيقًا وهميًا فاخفضها.</li>
+            <li>إن كان الصدى يُحسب تصفيقات إضافية فزد Minimum gap between claps قليلًا، أو زد Clap finish delay.</li>
+            <li>تأكد أن العدد الذي تصفقه مرتبط ببيئة واحدة فقط. الأعداد من 1 إلى 20؛ لا يوجد أمر لعدد غير مرتبط.</li>
+            <li>لا تتكلم أثناء التصفيق. عندما يكتشف التطبيق تسلسل تصفيق يُلغى أي كلام مؤقت في الجلسة.</li>
+          </ul></div>
+        </details>
+
+        <details class="faq">
+          <summary>البرنامج لا يفتح، أو يفتح نافذة خاطئة عوض نافذة جديدة.</summary>
+          <div class="body"><ul>
+            <li>راجع Target: يجب أن يكون المسار صحيحًا. استخدم Browse… إن لزم. يمكن كتابة مسار مثل <code>C:\Program Files\...\app.exe</code>.</li>
+            <li>إن كان الإجراء من نوع Application والبرنامج مفتوح مسبقًا، فإن <span class="ui">ReuseExisting</span> يُعيد استخدام نافذة قائمة؛ اختر <span class="ui">LaunchNew</span> إن أردت نافذة جديدة.</li>
+            <li>إعادة الاستخدام تتم حسب اسم/مسار البرنامج التنفيذي، وليس حسب الملف أو المستند المفتوح. لبرنامجين من النوع نفسه استخدم LaunchNew.</li>
+            <li>بعض التطبيقات تحتاج صلاحيات مدير؛ التطبيق يعمل بصلاحياتك الحالية ولا يرفعها تلقائيًا.</li>
+          </ul></div>
+        </details>
+
+        <details class="faq">
+          <summary>الـ Layout لا يطبّق على النوافذ كما أريد.</summary>
+          <div class="body"><ul>
+            <li>تأكد أن الإجراء من نوع <strong>Application</strong>، وأنه <strong>Enabled</strong>، وأن له موضعًا معروضًا في Layout، وأنك ضغطت <strong>Save</strong>.</li>
+            <li>راجع رسالة الشاشة المفقودة إن وُجدت. جرّب <span class="ui">Refresh displays</span> أو أعد تعيين النافذة إن تغيّرت أرقام DISPLAY بعد إعادة التوصيل.</li>
+            <li>إن كانت نافذة التطبيق بطيئة الظهور ينتظرها التطبيق مدة محدودة (حوالي 10 ثوانٍ) ثم يسجل تحذيرًا. إن كان التطبيق من نوع UWP أو يسلّم النافذة لبرنامج آخر فقد لا يتمكن من العثور عليها.</li>
+            <li>ضع النوافذ فوق بعضها مسموح، لكن الإجراءات المتأخرة في القائمة تُرسم فوق السابقة؛ رتّبها كما تريد.</li>
+          </ul></div>
+        </details>
+
+        <details class="faq">
+          <summary>ظهرت رسالة أن الشاشة غير موجودة.</summary>
+          <div class="body"><p>يعني أن موضع نافذة محفوظ يشير إلى <code>DISPLAYn</code> غير موجود حاليًا، غالبًا بعد إعادة توصيل شاشة أو تغيير الترتيب. اضغط <span class="ui">Refresh displays</span>، عدّل شاشة النافذة في Layout ثم Save. يمكنك أيضًا تغيير سلوك البيئة إلى <span class="ui">LaunchAvailable</span> إذا كنت تفضّل تشغيل المتبقي عند غياب شاشة.</p></div>
+        </details>
+
+        <details class="faq">
+          <summary>Command أو PowerShell script لا يعمل كما أتوقع.</summary>
+          <div class="body"><ul>
+            <li>نوع <span class="ui">Command</span> ينفّذ Windows PowerShell 5.1 وليس PowerShell 7 أو cmd. استخدم <code>;</code> وليس <code>&amp;&amp;</code> بين الأوامر، أو ضع منطقك في ملف سكربت.</li>
+            <li>في <span class="ui">Command</span> ضع الأمر كاملًا في Target؛ حقل Arguments لا يُستخدم معه.</li>
+            <li>ملفات السكربت ينبغي أن يكون امتدادها مناسبًا: <code>.ps1</code> لـ PowerShell script، و<code>.cmd</code>/<code>.bat</code> لـ Batch script.</li>
+            <li>استخدم Working folder إن كان السكربت يعتمد على مسارات نسبية. وفعّل Confirm before run للإجراءات الخطرة.</li>
+            <li>اختبر الأمر يدويًا أولًا في PowerShell، ثم أدرجه في البيئة.</li>
+          </ul></div>
+        </details>
+
+        <details class="faq">
+          <summary>هل الميكروفون يسجّل دائمًا؟ وهل يخزن كلامي؟</summary>
+          <div class="body"><p>لا. لا يُفتح الميكروفون في الخمول؛ يُفتح فقط بعد <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> أو <span class="ui">Listen Now</span>، ثم يُغلق بعد الأمر أو الإلغاء أو انتهاء المهلة. العينات تبقى في الذاكرة ولا يكتب التطبيق تسجيلات صوتية على القرص. لا يحدث اتصال شبكة إلا عند اختيارك تنزيل النموذج من Settings.</p></div>
+        </details>
+      </section>
+
+      <!-- ============================================================ 12 -->
+      <section class="card" id="verification">
+        <div class="section-head">
+          <span class="section-num">12</span>
+          <div>
+            <h2>ما تم التحقق منه وما يحتاج تجربتك</h2>
+            <p class="sub">شفافية كاملة: ما اختُبر آليًا، وما لم يُختبر بعد على أجهزة حقيقية.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الفحص</th><th>النتيجة</th></tr></thead>
+            <tbody>
+              <tr><td>بناء الإصدار النهائي</td><td><span class="badge good">0 أخطاء، 0 تحذيرات</span></td></tr>
+              <tr><td>مجموعة الاختبارات الآلية كاملة</td><td><strong>625 نجحت، 0 فشلت، 0 تخطّت</strong></td></tr>
+              <tr><td>فحص النسخة المحمولة الرئيسي</td><td><code>ok=true</code>؛ إعدادات افتراضية فارغة؛ 0 أخطاء تحقق؛ <strong>4 شاشات</strong> منها <strong>شاشة طولية واحدة</strong> (1080×1872 بدوران 270°).</td></tr>
+              <tr><td>جاهزية النموذج في الحزمة</td><td><code>speechModelReady=true</code>.</td></tr>
+              <tr><td>اختبار Whisper محليًا على كلام اصطناعي 16kHz</td><td>نتائج مطابقة: <span dir="ltr">“Start bug bounty.”</span>، <span dir="ltr">“Open Brave Browser.”</span>، <span dir="ltr">“Open Calculator.”</span> — نحو 2.5–4.3 ثانية على المعالج.</td></tr>
+              <tr><td>فحص الميكروفون الحقيقي الافتراضي</td><td>فُتح نحو ثانيتين، أصبحت الحالة Listening، أُلغي، عاد إلى Idle دون أخطاء التقاط.</td></tr>
+              <tr><td>عرض الواجهة وإغلاق النافذة</td><td>عُرضت الصفحات الخمس بنجاح؛ إغلاق النافذة أخفاها في منطقة الإشعارات وبقي التطبيق يعمل.</td></tr>
+              <tr><td>تشغيل الملف المنشور والتحقق من البقاء</td><td>فُتحت النافذة الرئيسية وبقي التطبيق مستجيبًا دون خطأ بدء.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>حدود معروفة في هذه النسخة</h3>
+        <ul>
+          <li><strong>لم تُختبر بعد دورة كاملة بتصفيق أو كلام حقيقي عبر ميكروفون جهازك.</strong> الكاشفات ومنطق الجلسات مختبَرة صوتيًا على بيانات اصطناعية؛ وفتح الميكروفون الحقيقي وإغلاقه اختُبرا منفصلين، وكذلك تحويل الكلام الحقيقي بواسطة Whisper. قد تحتاج حساسية التصفيق وحدود الكلام إلى معايرة لغرفتك وميكروفونك.</li>
+          <li><strong>لم تُختبر بعد حركة نوافذ برامج حقيقية على الشاشات الأربع آليًا.</strong> اكتشاف الشاشات وحسابات التخطيط والوسائط والاقتباس وتخطيط التشغيل واكتشاف النوافذ وإعادة استخدامها اختُبرت باختبارات وهمية/وحدات. قد تتصرف نوافذ UWP أو التطبيقات التي تطلب صلاحيات مدير أو البرامج التي تسلّم النافذة لعملية أخرى بشكل مختلف.</li>
+          <li><strong>لم تُختبر إيماءات السحب/التحجيم بالفأرة الحقيقية ولا ضغطات الاختصار الفعلية آليًا.</strong> المنطق الهندسي والكتابة الرقمية لهما اختبارات وتم رسم الواجهة، لكن جرّب السحب ومنطقة الإشعارات والاختصار يدويًا أولًا.</li>
+          <li><strong>معرّفات الشاشات من Windows</strong> (<code>\\.\DISPLAYn</code>) قد تتغير عند إعادة التوصيل أو إعادة الترتيب؛ استخدم Refresh displays وأعد التعيين عند الحاجة.</li>
+          <li><strong>ReuseExisting حسب الملف التنفيذي فقط</strong>، وليس حسب المستند أو الوسائط: إجراءان لـ Notepad بملفين مختلفين قد يعيدان استخدام نافذة Notepad نفسها.</li>
+          <li><strong>Command يعمل في Windows PowerShell 5.1</strong>، وليس PowerShell 7 أو cmd؛ الرمز <code>&amp;&amp;</code> غير صالح هناك.</li>
+          <li>الحروف اللاتينية ذات العلامات لا تُطبَّع (مثل é→e)، بينما تُطبَّع الحركات العربية والتطويل واختلافات الألف والياء والتاء المربوطة. أضف عبارات بديلة عند الحاجة.</li>
+          <li>مستطيلات النوافذ تستخدم حدود النافذة الخارجية من Windows؛ قد يكون المحتوى المرئي أصغر قليلًا بسبب الإطار.</li>
+          <li>لا توجد بعد ميزة التشغيل التلقائي مع Windows ولا استيراد/تصدير ملفات التعريف ولا سمة داكنة كاملة للعناصر الأصلية.</li>
+        </ul>
+        <div class="note"><span class="ico">الخلاصة:</span> هذه نسخة MVP عاملة وقابلة للتطوير معك. الأفضل أن تجرّب أول بيئة على جهازك وتخبرنا بما حدث بالضبط — لقطة للخطأ أو نص الإشعار يكفي — ثم نعاير ونصلح ونضيف.</div>
+      </section>
+
+      <!-- ============================================================ 13 -->
+      <section class="card" id="development">
+        <div class="section-head">
+          <span class="section-num">13</span>
+          <div>
+            <h2>للمطوّرين: التشغيل من المصدر والبناء والاختبار</h2>
+            <p class="sub">كل ما تحتاجه لإعادة إنتاج التطبيق أو تعديله.</p>
+          </div>
+        </div>
+        <h3>المتطلبات</h3>
+        <p>Windows 10/11 x64، و<a href="https://dotnet.microsoft.com/download/dotnet/8.0" target="_blank" rel="noopener">.NET 8 SDK (x64)</a>، وPowerShell. النسخة المحمولة الجاهزة لا تحتاج تثبيت SDK.</p>
+
+        <h3>تشغيل الكود المصدري</h3>
+        <p>افتح PowerShell في جذر المشروع (المجلد الذي يحتوي <code>IRON-Man-Env.sln</code>):</p>
+        <pre><code>dotnet --version
+dotnet restore IRON-Man-Env.sln
+dotnet run --project src\IronManEnv\IronManEnv.csproj -c Release</code></pre>
+        <p>أول تشغيل من المصدر لا يحمل النموذج تلقائيًا. افتح <span class="ui">Settings</span> واضغط <span class="ui">Download / prepare local model</span>؛ سيُنزَّل نموذج <code>ggml-base.bin</code> مرة واحدة إلى <code>%LOCALAPPDATA%\IRON-Man-Env\models\ggml-base.bin</code>. هذه هي عملية الشبكة الوحيدة في التطبيق، وتحتاج إنترنت وقت التنزيل فقط.</p>
+        <h4>اختصار مساحة العمل المحضّرة</h4>
+        <p>في مساحة العمل هذه لا يكون SDK على <code>PATH</code> الخاص بالنظام. من جذر المشروع استخدم:</p>
+        <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-from-source.ps1</code></pre>
+        <p>يستخدم السكربت <code>..\.tools\dotnet\dotnet.exe</code> إن وُجد، وإلا <code>dotnet</code> المثبّت على النظام. عند استخدام SDK المحلي يحفظ سجلات بيانات التشغيل من المصدر في <code>.tools\source-run-data</code> وبقية حالة البناء في <code>.tools\</code>.</p>
+
+        <h3>البناء والاختبار والنشر</h3>
+        <pre><code>dotnet restore IRON-Man-Env.sln
+dotnet build IRON-Man-Env.sln -c Release
+dotnet test tests\IronManEnv.Tests\IronManEnv.Tests.csproj -c Release
+
+# نشر مجلد محمول مستقل (يتضمن .NET runtime؛ انسخ النموذج يدويًا كما بالأسفل)
+dotnet publish src\IronManEnv\IronManEnv.csproj -c Release -r win-x64 --self-contained true -o dist\IRON-Man-Env-win-x64</code></pre>
+        <p>لإعادة إنتاج الحزمة المحمولة كما أُرسلت: ضع <code>ggml-base.bin</code> في <code>dist\IRON-Man-Env-win-x64\models\</code> بعد النشر. رابط النموذج المستخدم:</p>
+        <pre><code>https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin</code></pre>
+        <p>لتشغيل مجموعة الاختبارات كاملة في مساحة العمل هذه عبر Windows PowerShell:</p>
+        <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-core.ps1 -Filter "FullyQualifiedName~IronManEnv.Tests."</code></pre>
+        <p>للتفاصيل الكاملة عن المخاطر والاختبارات السابقة راجع <a href="QA-Report.md">تقرير ضمان الجودة</a>.</p>
+
+        <h3>هيكل المشروع</h3>
+        <pre><code>IRON-Man-Env/
+  IRON-Man-Env.sln
+  README.md
+  docs/                       هذا الدليل + تقرير QA + الصور واللقطات المشروحة
+  src/IronManEnv/
+    Program.cs                 نقطة البدء، نسخة واحدة، سجل الأخطاء، أوضاع الفحص
+    App/                       AppController، HotkeyManager، أدوات الفحص
+    Core/                      النماذج، مطابقة العبارات، التحقق، حسابات التخطيط
+    Audio/                     NAudio، كاشف التصفيق، VAD، Whisper، TriggerService
+    Workspace/                 الشاشات، اقتباس الأوامر، التشغيل، اكتشاف النوافذ ووضعها
+    Persistence/               تخزين JSON محلي ذرّي
+    UI/                        نوافذ WinForms ومحرر Layout
+  tests/IronManEnv.Tests/      اختبارات xUnit
+  tools/                       أدوات .NET وبدء التشغيل وتوليد لقطات الدليل
+  scripts/                     سكربتات تشغيل الاختبارات
+  dist/IRON-Man-Env-win-x64/   النسخة المحمولة الجاهزة (مع النموذج)</code></pre>
+
+        <details class="faq">
+          <summary>أوضاع الفحص المدمجة في الملف التنفيذي</summary>
+          <div class="body">
+            <pre><code>--smoke-test --data-dir &lt;dir&gt; --report &lt;file&gt;
+--ui-smoke-test --data-dir &lt;dir&gt; --report &lt;file&gt; [--screenshot &lt;png&gt;] [--tab environments|quick|settings] [--sub-tab layout|actions] [--test-close]
+--mic-smoke-test --report &lt;file&gt;
+--model-smoke-test --model-dir &lt;dir&gt; --wav &lt;16k-mono-16bit.wav&gt; [--language auto|en|...] --report &lt;file&gt;</code></pre>
+            <p>هذه الأوضاع للمطوّرين. لا تسجّل الاختصار العام ولا تحفظ تسجيلات صوتية. وضع <code>--mic-smoke-test</code> يفتح الميكروفون الحقيقي لنحو ثانيتين ثم يلغي الجلسة.</p>
+          </div>
+        </details>
+
+        <h3>الوكلاء المتخصصون الذين بنوا المشروع</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الوكيل</th><th>المسؤولية</th></tr></thead>
+            <tbody>
+              <tr><td>audio-trigger</td><td>التقاط الصوت، كاشفا الصوت والتصفيق، دمج Whisper المحلي، ودورة حياة جلسة الاستماع.</td></tr>
+              <tr><td>workspace-windows</td><td>اكتشاف الشاشات، بناء الأوامر، تشغيل التطبيقات، اكتشاف النوافذ ووضعها.</td></tr>
+              <tr><td>settings-ui</td><td>واجهة WinForms، محرر التخطيط المرئي، حفظ الإعدادات المحلي.</td></tr>
+              <tr><td>qa-review</td><td>اختبارات المتطلبات، تقارير العيوب، تدقيق المتطلبات والمخاطر المتبقية.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">قاد العمل الوكيل الرئيسي (lead) الذي وضع العقود ودمج الوحدات ونفّذ الفحوص النهائية. جميع الوكلاء كانوا مخصصين لمشروع IRON-Man-Env فقط.</p>
+
+        <h3>مكونات خارجية</h3>
+        <ul>
+          <li><strong>NAudio 2.2.1</strong> — التقاط الصوت على Windows.</li>
+          <li><strong>Whisper.net 1.9.1 / Whisper.net.Runtime</strong> — ارتباطات Whisper المحلية.</li>
+          <li><strong>نموذج whisper.cpp متعدد اللغات <code>ggml-base.bin</code></strong> — التعرف المحلي على الكلام.</li>
+        </ul>
+        <p class="small">تخضع هذه المكونات لتراخيص مشاريعها الأصلية.</p>
+      </section>
+    </main>
+  </div>
+
+  <footer class="page-foot">
+    <p><strong>IRON-Man-Env 0.1.0</strong> — دليل عربي مصوّر. جميع اللقطات من بيانات اختبار تجريبية، والتطبيق يبدأ فارغًا. للحصول على أحدث نسخة راجع <a href="../README.md">English README</a> و<a href="QA-Report.md">QA Report</a>.</p>
+  </footer>
+
+  <a class="back-top" href="#top" aria-label="العودة إلى أعلى الصفحة" title="العودة إلى الأعلى">↑</a>
+
+  <dialog id="lightbox" aria-label="عرض الصورة مكبّرة">
+    <div class="lightbox-inner">
+      <button id="lightboxClose" type="button" aria-label="إغلاق الصورة">×</button>
+      <img id="lightboxImg" alt="">
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+      const links = Array.from(document.querySelectorAll('#toc a[href^="#"]'));
+      const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      const setActive = id => links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+
+      if ('IntersectionObserver' in window) {
+        const visible = new Map();
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) visible.set(entry.target.id, entry.boundingClientRect.top);
+            else visible.delete(entry.target.id);
+          });
+          if (visible.size) {
+            const top = Array.from(visible.entries()).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))[0][0];
+            setActive(top);
+          }
+        }, { rootMargin: '-12% 0px -68% 0px', threshold: 0 });
+        sections.forEach(section => observer.observe(section));
+      }
+
+      const bar = document.getElementById('progressBar');
+      const updateProgress = () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const ratio = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+        if (bar) bar.style.width = (ratio * 100).toFixed(2) + '%';
+      };
+      updateProgress();
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress);
+
+      const dialog = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxClose = document.getElementById('lightboxClose');
+      const closeLightbox = () => { if (dialog && dialog.open) dialog.close(); };
+      if (dialog && lightboxImg && lightboxClose && typeof dialog.showModal === 'function') {
+        document.querySelectorAll('figure.shot img').forEach(img => {
+          const open = () => {
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt;
+            dialog.showModal();
+            lightboxClose.focus();
+          };
+          img.tabIndex = 0;
+          img.setAttribute('role', 'button');
+          img.setAttribute('aria-label', 'تكبير الصورة: ' + img.alt);
+          img.addEventListener('click', open);
+          img.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
+          });
+        });
+        lightboxClose.addEventListener('click', closeLightbox);
+        dialog.addEventListener('click', event => { if (event.target === dialog) closeLightbox(); });
+      }
+
+      window.addEventListener('beforeprint', () => {
+        document.querySelectorAll('details').forEach(details => { details.dataset.wasClosed = details.open ? '0' : '1'; details.open = true; });
+      });
+      window.addEventListener('afterprint', () => {
+        document.querySelectorAll('details[data-was-closed="1"]').forEach(details => { details.open = false; });
+      });
+    })();
+  </script>
+</body>
+</html>

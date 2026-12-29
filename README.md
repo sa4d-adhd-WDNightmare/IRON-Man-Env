@@ -8,6 +8,8 @@ A private, shortcut-armed voice and clap launcher for Windows. Create your own e
 
 > The app ships **empty**. There is no preset "Bug Bounty" environment, phrase, clap count, or layout. The screenshots use a temporary demo configuration that exists only for UI testing.
 
+**Arabic illustrated HTML guide (offline, with annotated screenshots and arrows):** [docs/IRON-Man-Env-Guide.ar.html](docs/IRON-Man-Env-Guide.ar.html)
+
 ## Contents
 
 1. [Install and start (portable build)](#1-install-and-start-portable-build)
